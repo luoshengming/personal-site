@@ -110,7 +110,7 @@ export function Hero() {
 
       <div className="border-y border-border/60 bg-muted/20">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4 sm:px-8">
-          <span className="font-mono text-[0.62rem] uppercase tracking-[0.22em] text-muted-foreground/60">
+          <span className="font-mono text-[0.62rem] uppercase tracking-[0.22em] text-muted-foreground">
             Stack
           </span>
           {siteConfig.stack.map((item) => (

@@ -1,66 +1,69 @@
 # AGENTS.md
 
-本仓库是 luoshengming 的个人网站，也是一个长期与 AI 协作、持续跟进最新前端技术的项目。修改代码前请先读完本文件。
+This repository is luoshengming's personal website and a long-term project for collaborating with AI and keeping up with the latest frontend technologies. Read this file before changing code.
 
-## 技术栈
+## Tech stack
 
-- Next.js 16（App Router、React Compiler、Turbopack）
-- React 19 + TypeScript（严格模式）
-- Tailwind CSS 4（通过 `@tailwindcss/turbopack` 接入，无 `tailwind.config`）
-- shadcn/ui 4（`base-nova` 风格，基于 Base UI；组件源码在 `src/components/ui`）
-- Motion for React（`motion/react`）负责动画
-- next-themes 负责深浅色
-- Geist 字体（`geist` npm 包，本地字体文件，构建时不访问 Google Fonts）
-- Biome 负责格式化与 lint
-- pnpm 12 作为包管理器
+- Next.js 16 (App Router, React Compiler, Turbopack)
+- React 19 + TypeScript (strict mode)
+- Tailwind CSS 4 (through `@tailwindcss/turbopack`, without `tailwind.config`)
+- shadcn/ui 4 (`base-nova` style, based on Base UI; component source lives in `src/components/ui`)
+- Motion for React (`motion/react`) for animations
+- next-themes for dark and light modes
+- Geist fonts (the `geist` npm package and local font files; no Google Fonts access during builds)
+- Biome for formatting and lint
+- Vitest 5 + Testing Library for unit tests; Playwright for E2E smoke tests
+- pnpm 12 as the package manager
 
-依赖策略：所有依赖保持 npm 上的 latest（当前含 TypeScript 7）。`pnpm-workspace.yaml` 中的 `minimumReleaseAge: 0` 是刻意配置，用于立即采用最新发布，不要擅自改回。升级依赖后必须跑 `pnpm lint`、`pnpm typecheck`、`pnpm build`。
+Dependency policy: keep all dependencies on their latest npm releases (currently including TypeScript 7). `minimumReleaseAge: 0` in `pnpm-workspace.yaml` is intentional so new releases can be adopted immediately; do not revert it without authorization. After upgrading dependencies, run `pnpm lint`, `pnpm test`, `pnpm typecheck`, and `pnpm build`.
 
-## 常用命令
-
-本机全局 pnpm 不是 12 时，用 Corepack 前缀执行（Windows 上直接运行旧 pnpm 可能触发版本切换兼容问题）：
+## Common commands
 
 ```bash
-corepack pnpm dev        # 本地开发
-corepack pnpm build      # 静态导出到 out/
-corepack pnpm typecheck  # tsc --noEmit
-corepack pnpm lint       # biome check
-corepack pnpm format     # biome format --write
+pnpm dev         # Local development
+pnpm build       # Static export to out/
+pnpm test        # Vitest unit tests
+pnpm test:e2e    # Playwright smoke tests
+pnpm typecheck   # tsc --noEmit
+pnpm lint        # biome check
+pnpm format      # biome format --write
 ```
 
-提交前至少跑一次 `corepack pnpm typecheck` 和 `corepack pnpm build`。
+If no usable pnpm is available locally, use `npx --yes pnpm@12.26.0 <command>`. Node 25 and later no longer ship Corepack; do not recommend `corepack pnpm`.
 
-## 架构约束（重要）
+Run at least `pnpm test`, `pnpm typecheck`, and `pnpm build` before committing.
 
-- 本项目使用 `output: "export"`，只产出纯静态文件，部署在 GitHub Pages。
-- **禁止**使用 API Routes、Server Actions、middleware、ISR、按请求渲染或任何服务端运行时能力。
-- 所有页面必须在构建时完全预渲染；动态路由需要 `generateStaticParams`。
-- `next/image` 已设置 `unoptimized: true`，不要依赖图片优化服务。
-- `public/` 下的静态资源 URL 不会自动加 `basePath`；如需引用，请用 `process.env.NEXT_PUBLIC_BASE_PATH` 拼接（必要时封装 helper）。
-- 预览部署在 `https://luoshengming.github.io/personal-site/`，`NEXT_PUBLIC_BASE_PATH` 由 CI 中的 `actions/configure-pages` 注入；正式域名切换后该值为空，代码不需要改。
-- `public/CNAME` 固定为 `luoshengming.com`，用于绑定正式域名；不要随意修改或删除。
+## Architectural constraints (important)
 
-## 代码组织
+- This project uses `output: "export"`, produces only static files, and deploys to GitHub Pages.
+- **Never** use API Routes, Server Actions, middleware, ISR, request-time rendering, or any server-runtime capability.
+- Every page must be fully prerendered at build time; dynamic routes require `generateStaticParams`.
+- `next/image` has `unoptimized: true`; do not depend on an image optimization service.
+- Static asset URLs under `public/` do not automatically receive `basePath`; prepend `process.env.NEXT_PUBLIC_BASE_PATH` when referencing them (wrap this in a helper when useful).
+- Preview deployment is at `https://luoshengming.github.io/personal-site/`; CI injects `NEXT_PUBLIC_BASE_PATH` through `actions/configure-pages`. It becomes empty after switching to the production domain, with no code change required.
+- `public/CNAME` is fixed to `luoshengming.com` to bind the production domain; do not change or delete it casually.
 
-- `src/config/site.ts`：站点所有文案、导航、项目、关于内容。改内容优先改这里。
-- `src/app/`：路由、布局、元数据、静态图标、robots、sitemap。
-- `src/components/sections/`：首页各区块。
-- `src/components/ui/`：shadcn 组件，按需通过 `pnpm dlx shadcn@latest add <component>` 添加。
-- `src/components/`：站点级组件（header、footer、主题切换、滚动入场动画等）。
-- `src/lib/utils.ts`：导出 `cn`（来自 `cn` 包）。
+## Code organization
 
-## 设计约定
+- `src/config/site.ts`: all site copy, navigation, projects, and about content. Prefer changing content here.
+- `src/app/`: routes, layouts, metadata, static icons, robots, and sitemap.
+- `src/components/sections/`: homepage sections.
+- `src/components/ui/`: shadcn components; add them as needed with `pnpm dlx shadcn@latest add <component>`.
+- `src/components/`: site-level components (header, footer, theme toggle, scroll-reveal animations, etc.).
+- `src/lib/utils.ts`: exports `cn` (from the `cn` package).
 
-- 深色优先，浅色模式完整可用；颜色使用 shadcn CSS 变量与 `src/app/globals.css` 中的品牌变量（`--brand`、`--gradient-*`、`--aurora-*`）。
-- 字体：正文 `--font-sans`（Geist + 中文系统字体回退），代码 `--font-mono`。
-- 动画保持克制，使用 `Reveal` 组件或 Motion；必须尊重 `prefers-reduced-motion`。
-- 新增 shadcn 组件时保留 `base-nova` 风格，不要混用 Radix 版本组件。
+## Design conventions
 
-## 提交与部署
+- Dark-first, with a fully functional light mode; use shadcn CSS variables and the brand variables in `src/app/globals.css` (`--brand`, `--gradient-*`, `--aurora-*`).
+- Fonts: `--font-sans` for body text (Geist with Chinese system-font fallbacks), `--font-mono` for code.
+- Keep animations restrained, use the `Reveal` component or Motion, and always respect `prefers-reduced-motion`.
+- Preserve the `base-nova` style when adding shadcn components; do not mix in Radix-based variants.
 
-- 使用 Conventional Commits 风格（`feat:`, `fix:`, `chore:`, `docs:`）。
-- push 到 `main` 会自动触发 GitHub Actions，构建并部署到 GitHub Pages。
-- 仓库是公开的；不要提交密钥、`.env`、本地路径或私有项目数据。
+## Commits and deployment
+
+- Use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`).
+- Pushing to `main` automatically triggers GitHub Actions to build and deploy to GitHub Pages.
+- The repository is public; never commit secrets, `.env`, local paths, or private project data.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -71,3 +74,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

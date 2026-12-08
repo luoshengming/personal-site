@@ -18,10 +18,16 @@ export const siteConfig = {
   author: {
     name: "luoshengming",
     github: "https://github.com/luoshengming",
+    githubUsername: "luoshengming",
   },
   nav: [
     { label: "项目", href: "/#work" },
+    { label: "GitHub", href: "/#github" },
     { label: "关于", href: "/#about" },
+  ],
+  siblings: [
+    { label: ".cn", href: "https://luoshengming.cn" },
+    { label: ".lab", href: "https://luoshengming.com.cn" },
   ],
   hero: {
     badge: "Personal site · 2026",
@@ -34,7 +40,7 @@ export const siteConfig = {
       path: "~/personal-site",
       lines: [
         { kind: "command", text: "pnpm dev" },
-        { kind: "output", text: "▲ Next.js 16.4.6" },
+        { kind: "output", text: "▲ Next.js 16.5.1" },
         { kind: "output", text: "Local:   http://localhost:3000" },
         { kind: "output", text: "Network: http://192.168.1.10:3000" },
         { kind: "success", text: "✓ Ready in 1.2s" },
@@ -48,7 +54,15 @@ export const siteConfig = {
     "Tailwind CSS 4",
     "Motion",
     "shadcn/ui",
+    "TanStack Query",
+    "Zod",
   ],
+  github: {
+    eyebrow: "Open source",
+    title: "最近在 GitHub 上",
+    description:
+      "从 GitHub API 实时拉取最近更新的仓库；取不到时会给出回退链接。",
+  },
   work: {
     eyebrow: "Work",
     title: "正在构建的东西",

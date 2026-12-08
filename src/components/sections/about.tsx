@@ -12,7 +12,7 @@ export function About() {
     >
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
         <Reveal>
-          <SectionHeading index="02" eyebrow={eyebrow} title={title} />
+          <SectionHeading index="03" eyebrow={eyebrow} title={title} />
         </Reveal>
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">

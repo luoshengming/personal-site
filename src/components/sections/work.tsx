@@ -71,9 +71,9 @@ function ProjectCard({ project }: { project: Project }) {
       href={project.href}
       target={project.external ? "_blank" : undefined}
       rel={project.external ? "noreferrer" : undefined}
-      aria-label={`打开项目 ${project.name}`}
       className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
     >
+      <span className="sr-only">打开项目：</span>
       {card}
     </a>
   );

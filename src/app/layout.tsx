@@ -2,9 +2,11 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { QueryProvider } from "@/components/query-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import "./globals.css";
@@ -26,7 +28,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "zh_CN",
+    locale: siteConfig.locale.replace("-", "_"),
     url: siteConfig.url,
     siteName: siteConfig.name,
     title: siteConfig.title,
@@ -53,7 +55,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
-      lang="zh-CN"
+      lang={siteConfig.locale}
       className={cn(GeistSans.variable, GeistMono.variable)}
       suppressHydrationWarning
     >
@@ -61,32 +63,35 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
         </noscript>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem={false}
-          disableTransitionOnChange
-        >
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+        <QueryProvider>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem={false}
+            disableTransitionOnChange
           >
-            跳到主要内容
-          </a>
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+            >
+              跳到主要内容
+            </a>
 
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-          >
-            <div className="site-grid absolute inset-0" />
-            <div className="aurora-one absolute -top-[28rem] left-1/2 h-[42rem] w-[min(90rem,140vw)] -translate-x-1/2 animate-aurora" />
-            <div className="aurora-two absolute -right-72 top-[36%] size-[36rem] animate-aurora [animation-delay:-8s]" />
-          </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+            >
+              <div className="site-grid absolute inset-0" />
+              <div className="aurora-one absolute -top-[28rem] left-1/2 h-[42rem] w-[min(90rem,140vw)] -translate-x-1/2 animate-aurora" />
+              <div className="aurora-two absolute -right-72 top-[36%] size-[36rem] animate-aurora [animation-delay:-8s]" />
+            </div>
 
-          <SiteHeader />
-          <main id="main">{children}</main>
-          <SiteFooter />
-        </ThemeProvider>
+            <SiteHeader />
+            <main id="main">{children}</main>
+            <SiteFooter />
+            <Toaster />
+          </ThemeProvider>
+        </QueryProvider>
       </body>
     </html>
   );

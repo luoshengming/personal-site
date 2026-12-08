@@ -3,6 +3,7 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CommandPalette } from "@/components/command-palette";
 import { GitHubIcon } from "@/components/icons/github-icon";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -71,6 +72,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1">
+          <CommandPalette />
           <a
             href={siteConfig.author.github}
             target="_blank"
