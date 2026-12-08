@@ -1,69 +1,108 @@
 # AGENTS.md
 
-This repository is luoshengming's personal website and a long-term project for collaborating with AI and keeping up with the latest frontend technologies. Read this file before changing code.
+This repository is the digital garden at `luoshengming.com` and the Next.js counterpart to the Astro site at `luoshengming.cn`. Read this file before changing code.
 
 ## Tech stack
 
-- Next.js 16 (App Router, React Compiler, Turbopack)
+- Next.js 16 (App Router, static export, Turbopack)
 - React 19 + TypeScript (strict mode)
 - Tailwind CSS 4 (through `@tailwindcss/turbopack`, without `tailwind.config`)
-- shadcn/ui 4 (`base-nova` style, based on Base UI; component source lives in `src/components/ui`)
-- Motion for React (`motion/react`) for animations
-- next-themes for dark and light modes
-- Geist fonts (the `geist` npm package and local font files; no Google Fonts access during builds)
+- `@next/mdx` with remark/rehype (GFM, frontmatter, heading slugs, Shiki code highlighting)
+- VFile + vfile-matter + Zod for content validation
+- Pagefind for search, Workbox for the service worker
+- lucide-react for icons
 - Biome for formatting and lint
-- Vitest 5 + Testing Library for unit tests; Playwright for E2E smoke tests
-- pnpm 12 as the package manager
+- Vitest + Testing Library for unit tests; Playwright + axe for E2E
+- pnpm 12; Node >= 26.14.0
 
-Dependency policy: keep all dependencies on their latest npm releases (currently including TypeScript 7). `minimumReleaseAge: 0` in `pnpm-workspace.yaml` is intentional so new releases can be adopted immediately; do not revert it without authorization. After upgrading dependencies, run `pnpm lint`, `pnpm test`, `pnpm typecheck`, and `pnpm build`.
+Dependency policy: keep dependencies on their latest npm releases. `minimumReleaseAge: 0` in `pnpm-workspace.yaml` is intentional so new releases can be adopted immediately; do not revert it without authorization. After upgrading dependencies, run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`.
 
 ## Common commands
 
 ```bash
 pnpm dev         # Local development
-pnpm build       # Static export to out/
+pnpm build       # Cover variants, static export to out/, Pagefind index, service worker
+pnpm start       # Serve the static out/ directory
 pnpm test        # Vitest unit tests
-pnpm test:e2e    # Playwright smoke tests
+pnpm test:e2e    # Playwright against a built out/ preview
 pnpm typecheck   # tsc --noEmit
-pnpm lint        # biome check
+pnpm lint        # biome check --error-on-warnings
 pnpm format      # biome format --write
+pnpm knip        # Unused files, exports and dependencies
 ```
 
 If no usable pnpm is available locally, use `npx --yes pnpm@12.26.0 <command>`. Node 25 and later no longer ship Corepack; do not recommend `corepack pnpm`.
 
-Run at least `pnpm test`, `pnpm typecheck`, and `pnpm build` before committing.
+Run at least `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` before committing. `pnpm test:e2e` must run against the real `out/` output, never only `next dev`; for the GitHub Pages preview path, build and test with `NEXT_PUBLIC_BASE_PATH=/personal-site` (Git Bash: prefix commands with `MSYS_NO_PATHCONV=1`).
 
 ## Architectural constraints (important)
 
 - This project uses `output: "export"`, produces only static files, and deploys to GitHub Pages.
 - **Never** use API Routes, Server Actions, middleware, ISR, request-time rendering, or any server-runtime capability.
-- Every page must be fully prerendered at build time; dynamic routes require `generateStaticParams`.
-- `next/image` has `unoptimized: true`; do not depend on an image optimization service.
-- Static asset URLs under `public/` do not automatically receive `basePath`; prepend `process.env.NEXT_PUBLIC_BASE_PATH` when referencing them (wrap this in a helper when useful).
-- Preview deployment is at `https://luoshengming.github.io/personal-site/`; CI injects `NEXT_PUBLIC_BASE_PATH` through `actions/configure-pages`. It becomes empty after switching to the production domain, with no code change required.
+- Every page must be fully prerendered at build time. Dynamic routes use `generateStaticParams` and `dynamicParams = false`; Next 16 route `params` are promises and must be awaited.
+- `next/image` has `unoptimized: true`; do not depend on an image optimization service. Cover variants and share images are produced by `scripts/prepare-assets.mjs`.
+- Static asset URLs under `public/` do not automatically receive `basePath`; use `withBase()` for markup and rely on `metadataBase` for metadata URLs.
+- The root layout must not set a canonical URL or robots directive; each page owns them. The 404 page relies on Next's automatic `noindex` and must stay free of inherited canonical metadata.
+- The sitemap must be deterministic: use content dates, never `new Date()` at build time.
+- Search is indexed from `out/` by Pagefind after `next build`; the service worker is generated by `scripts/build-sw.mjs`. Never hand-edit generated output.
+- Design tokens are generated from `apps/sites/toolkit/design`. Run `pnpm design:sync` from `apps/sites`; never hand-edit `src/app/tokens.generated.css`.
 - `public/CNAME` is fixed to `luoshengming.com` to bind the production domain; do not change or delete it casually.
 
 ## Code organization
 
-- `src/config/site.ts`: all site copy, navigation, projects, and about content. Prefer changing content here.
-- `src/app/`: routes, layouts, metadata, static icons, robots, and sitemap.
-- `src/components/sections/`: homepage sections.
-- `src/components/ui/`: shadcn components; add them as needed with `pnpm dlx shadcn@latest add <component>`.
-- `src/components/`: site-level components (header, footer, theme toggle, scroll-reveal animations, etc.).
-- `src/lib/utils.ts`: exports `cn` (from the `cn` package).
+- `src/data/site.ts`: site copy, navigation, author links and about content.
+- `src/content/notes/`, `projects/`, `series/`: Markdown/MDX/JSON content.
+- `src/lib/content.ts`: content reads, draft filtering, sorting, series grouping and tag collection.
+- `src/lib/seo.tsx`: per-page metadata and JSON-LD; `src/lib/url.ts`: base path and canonical helpers.
+- `src/lib/covers.ts`, `toc.ts`, `feed.ts`, `reading-list.ts`: covers, outlines, RSS and reading preferences.
+- `src/app/`: routes, layout, metadata routes (RSS, robots, sitemap, manifest) and 404.
+- `src/components/`: site-level components; interactive pieces are Client Components, everything else stays server-rendered.
+- `src/mdx-components.tsx`: global MDX components; wide code blocks must be keyboard-scrollable.
+- `scripts/`: asset variants, service worker generation and the static preview server. `e2e/`: Playwright + axe.
+
+## Content conventions
+
+- Use `draft: true` to hide unfinished notes and projects; production builds filter them out.
+- Tags automatically generate `/tags/<tag>/` pages; `/tags/` is a static compatibility page that redirects readers to `/search/#topics`.
+- Series live in `src/content/series/*.json`; note frontmatter references a series by file name.
+- New frontmatter fields must update the Zod schema in `src/lib/content.ts` and the README example.
+- When updating content, keep the `.cn` site structurally aligned.
+
+## SEO / accessibility
+
+- Every page sets a unique `<title>`, description, canonical, OG/Twitter image, and JSON-LD; search and 404 use `noindex` and have no canonical.
+- Each page has exactly one `<h1>`. Listing pages use `SectionHeading as="h1"`; detail pages render their own.
+- Keep keyboard access: visible focus ring, skip link, native `<details>` mobile menu and outline.
+- Body text contrast must stay at or above 4.5:1; small monospace text must not use excessive opacity.
+- Animations respect `prefers-reduced-motion`. No JavaScript loading failure may blank the body.
 
 ## Design conventions
 
-- Dark-first, with a fully functional light mode; use shadcn CSS variables and the brand variables in `src/app/globals.css` (`--brand`, `--gradient-*`, `--aurora-*`).
-- Fonts: `--font-sans` for body text (Geist with Chinese system-font fallbacks), `--font-mono` for code.
-- Keep animations restrained, use the `Reveal` component or Motion, and always respect `prefers-reduced-motion`.
-- Preserve the `base-nova` style when adding shadcn components; do not mix in Radix-based variants.
+- Light-first paper style with a fully functional dark mode. Use only tokens from `tokens.generated.css`; never hardcode hex colors in components.
+- Headings use the Newsreader serif with Chinese Song-style fallbacks, body text uses Geist with Chinese system fonts, metadata uses Geist Mono.
+- Page containers use `max-w-6xl`; regular prose is constrained to `max-w-3xl`. Wide reading pages with a right TOC use the magazine-style column up to about `max-w-4xl`.
+- Cards, tags and buttons use existing components or the same radius/border/shadow tokens.
+- Prefer CSS for new visual elements; do not introduce an animation library.
 
-## Commits and deployment
+## Formatting and checks
 
-- Use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`).
-- Pushing to `main` automatically triggers GitHub Actions to build and deploy to GitHub Pages.
-- The repository is public; never commit secrets, `.env`, local paths, or private project data.
+- Biome owns JS/TS/CSS/JSON. Markdown content keeps its YAML frontmatter unformatted (the `src/content/**` override).
+- Never commit `out/`, `.next/`, or `public/media/`.
+- After upgrading dependencies, run `pnpm lint && pnpm typecheck && pnpm build`.
+
+## Deployment
+
+- In the public snapshot repository, pushing to `main` triggers `.github/workflows/deploy.yml`, which builds and deploys to GitHub Pages.
+- `actions/configure-pages` supplies `origin` / `base_path` through `NEXT_PUBLIC_BASE_PATH`; production uses the custom domain at the root path.
+- The custom domain is configured at `https://luoshengming.com/` with HTTPS enforced.
+- Never commit secrets, `.env`, local paths, or private project data.
+
+## Synchronization with the `.cn` site
+
+- The two sites are separate repositories and domains and do not share a runtime.
+- Keep routes, copy, content structure, visual assets, SEO semantics, responsive layout and interactions aligned; only domain, deployment and stack-necessary implementation may differ.
+- Do not copy `.cn` Astro components directly into `.com`; each side keeps its own idioms.
+- The full mirror contract and acceptance checklist live in `apps/sites/docs/DESIGN_LANGUAGE.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

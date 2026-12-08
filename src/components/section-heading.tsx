@@ -1,28 +1,27 @@
-type SectionHeadingProps = {
-  index: string;
-  eyebrow: string;
+type Props = {
   title: string;
   description?: string;
+  as?: "h1" | "h2";
 };
 
 export function SectionHeading({
-  index,
-  eyebrow,
   title,
   description,
-}: SectionHeadingProps) {
+  as: Heading = "h2",
+}: Props) {
   return (
-    <div className="max-w-2xl">
-      <p className="flex items-center gap-3 font-mono text-[0.7rem] uppercase tracking-[0.22em] text-muted-foreground">
-        <span className="text-brand">{index}</span>
-        <span className="h-px w-8 bg-border" aria-hidden="true" />
-        <span>{eyebrow}</span>
-      </p>
-      <h2 className="mt-4 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+    <div>
+      <Heading
+        className={
+          Heading === "h1"
+            ? "font-serif font-semibold tracking-tight text-4xl sm:text-5xl"
+            : "font-serif font-semibold tracking-tight text-2xl sm:text-3xl"
+        }
+      >
         {title}
-      </h2>
+      </Heading>
       {description ? (
-        <p className="mt-4 text-pretty leading-7 text-muted-foreground">
+        <p className="mt-3 max-w-2xl text-pretty leading-7 text-muted-foreground">
           {description}
         </p>
       ) : null}

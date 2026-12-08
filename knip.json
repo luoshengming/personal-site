@@ -1,4 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignoreExportsUsedInFile": true
+  "ignoreExportsUsedInFile": true,
+  "entry": ["src/app/**/*.{ts,tsx}", "scripts/*.{mjs,js}", "e2e/**/*.ts"],
+  "ignore": ["src/content/**"]
 }

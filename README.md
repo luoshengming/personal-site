@@ -2,31 +2,25 @@
 
 > 本仓库是私有工作区的发布快照；改动在上游完成，随发布提交带出。
 
-luoshengming 的个人网站。目标是长期维护、持续跟进最新前端技术，并与 AI 协作开发。
+luoshengming 的数字花园在 `.com` 域名的 Next.js 版本，与 Astro 版 [luoshengming.cn](https://luoshengming.cn) 保持同一套内容、视觉与交互契约。目标是长期维护、持续跟进最新前端技术，并与 AI 协作开发。
 
 - 正式域名：https://luoshengming.com
 - GitHub Pages 项目地址：https://luoshengming.github.io/personal-site/ （已绑定自定义域名，会重定向到正式域名）
 
 ## 技术栈
 
-| 层     | 选型                                             | 版本    |
-| ------ | ------------------------------------------------ | ------- |
-| 框架   | Next.js（App Router、React Compiler、Turbopack） | 16.5.1  |
-| UI     | React                                            | 19.3.1  |
-| 语言   | TypeScript                                       | 7.0.2   |
-| 样式   | Tailwind CSS 4                                   | 4.3.5   |
-| 组件   | shadcn/ui（`base-nova`，Base UI）                | 4.24.1  |
-| 动画   | Motion for React                                 | 15.0.1  |
-| 图标   | Lucide React                                     | 1.88.0  |
-| 主题   | next-themes                                      | 0.4.6   |
-| 数据   | TanStack Query                                   | 5.108.6 |
-| 校验   | Zod                                              | 4.6.7   |
-| 测试   | MSW                                              | 3.0.10  |
-| 字体   | Geist（`geist` npm 包，自托管）                  | 1.9.2   |
-| 规范   | Biome                                            | 2.6.10  |
-| 包管理 | pnpm                                             | 12.26.0 |
-
-> 依赖（含 TypeScript 7）全部使用当前 latest，并已通过 lint、typecheck 与静态导出构建。pnpm 12 默认会对发布不足 24 小时的包做供应链延迟校验；为立即使用最新版本，`pnpm-workspace.yaml` 设置了 `minimumReleaseAge: 0`。若更看重供应链防护，可去掉该配置并继续使用 pnpm 10。
+| 层     | 选型                                             |
+| ------ | ------------------------------------------------ |
+| 框架   | Next.js（App Router、Turbopack、静态导出）       |
+| UI     | React（Server Components + Client Components）   |
+| 语言   | TypeScript（strict）                             |
+| 样式   | Tailwind CSS 4，设计 token 由 `design:sync` 生成 |
+| 内容   | 本地 Markdown/MDX、VFile / vfile-matter、Zod     |
+| 搜索   | Pagefind（构建后索引 `out/`）                    |
+| 离线   | Workbox 生成的 Service Worker                    |
+| 测试   | Vitest + Testing Library、Playwright + axe       |
+| 规范   | Biome                                            |
+| 包管理 | pnpm                                             |
 
 ## 本地开发
 
@@ -35,7 +29,8 @@ luoshengming 的个人网站。目标是长期维护、持续跟进最新前端�
 ```bash
 pnpm install
 pnpm dev        # http://localhost:3000
-pnpm build      # 静态导出到 out/
+pnpm build      # 生成图片变体、静态导出到 out/、Pagefind 索引、Service Worker
+pnpm start      # 预览 out/ 静态产物
 pnpm typecheck
 pnpm lint
 pnpm test
@@ -43,33 +38,29 @@ pnpm test:e2e
 pnpm knip
 ```
 
-要求 Node.js >= 26.14.0（开发机为 Node 26）。
+要求 Node.js >= 26.14.0。
 
 ## 目录结构
 
 ```text
 src/
-  app/                     # 路由、布局、元数据、robots、sitemap、icon
-  components/
-    sections/              # 首页各区块（Hero / Work / GitHub / About / Closing）
-    ui/                    # shadcn/ui 组件
-    command-palette.tsx    # 命令面板入口（懒加载）
-    command-palette-dialog.tsx # cmdk + Base UI Dialog
-    query-provider.tsx     # TanStack Query Provider
-    site-header.tsx        # 顶部导航
-    site-footer.tsx        # 页脚
-    reveal.tsx             # Motion 滚动入场动画
-  config/site.ts           # 站点全部文案与数据
-  lib/github.ts            # GitHub API + Zod schema
-  lib/utils.ts             # cn 工具
-  mocks/                   # MSW handlers / server
-  e2e/                     # Playwright + axe
+  app/                     # 路由、布局、元数据、RSS、robots、sitemap、manifest
+  assets/                  # 封面源图与本地字体
+  content/                 # 笔记、项目、专栏（Markdown/MDX/JSON）
+  components/              # 站点组件与客户端交互
+  data/site.ts             # 站点文案、导航与作者信息
+  lib/content.ts           # 内容读取、草稿过滤、排序与专栏
+  lib/seo.tsx              # 每页 Metadata 与 JSON-LD
+  lib/url.ts               # base path、canonical 与绝对地址
+  mdx-components.tsx       # MDX 全局组件（宽代码块键盘滚动）
+  styles                   # 见 app/globals.css 与 tokens.generated.css
 public/.nojekyll           # 关闭 GitHub Pages 的 Jekyll 处理
 public/CNAME               # 自定义域名 luoshengming.com
-.github/workflows/         # GitHub Pages 部署与 PR 校验工作流
+scripts/                   # 图片变体、Service Worker、静态预览
+e2e/                       # Playwright + axe
 ```
 
-改内容只需要编辑 `src/config/site.ts`。
+改站点文案与导航编辑 `src/data/site.ts`；发新笔记把 Markdown/MDX 放进 `src/content/notes/`。
 
 ## 部署
 
@@ -91,15 +82,14 @@ Pages 已启用，Source 为 **GitHub Actions**。Pull Request 会触发 `.githu
 - `www` 与 HTTP 请求都会 301 到 HTTPS 正式域名。
 - `actions/configure-pages` 会自动返回空的 `base_path`，构建产物按根路径输出。
 
-旧站保留在 https://luoshengming.github.io/navigation/ （`navigation` 仓库），不再占用自定义域名。如需更换域名，修改 `public/CNAME`、Pages 设置与 DNS 后重新部署即可。
+如需更换域名，修改 `public/CNAME`、Pages 设置与 DNS 后重新部署即可。
 
 ## 静态导出约束
 
-本项目是纯静态站点（`output: "export"`），不支持 API Routes、Server Actions、middleware、ISR 或按请求渲染。`next/image` 已关闭优化服务。需要后端能力时，可接 Cloudflare Workers 等外部服务，或迁移到 Vercel。
+本项目是纯静态站点（`output: "export"`），不支持 API Routes、Server Actions、middleware、ISR 或按请求渲染。动态路由全部使用 `generateStaticParams` 与 `dynamicParams = false`。`next/image` 不依赖图片优化服务：封面在构建期生成响应式变体与分享图。
 
 ## 内容与设计
 
-- 颜色和字体系统在 `src/app/globals.css`。
-- 首页区块在 `src/components/sections/`。
-- 新增 shadcn 组件：`pnpm dlx shadcn@latest add <component>`。
+- 设计 token 的源在 `apps/sites/toolkit/design`，不要手改 `src/app/tokens.generated.css`；改完运行 `pnpm design:sync`。
+- 颜色、字体、阅读版式与无 JavaScript 兜底在 `src/app/globals.css`。
 - 详细协作约定见 [AGENTS.md](./AGENTS.md)。

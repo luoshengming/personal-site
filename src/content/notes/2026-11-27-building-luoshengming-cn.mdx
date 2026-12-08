@@ -1,0 +1,201 @@
+---
+title: "从 0 到 1 搭建 luoshengming.cn"
+description: "记录 .com 重写前与 .cn 的首屏测量：脚本体积、Lighthouse 数据，以及 GitHub Pages 的部署与域名配置。"
+date: 2026-11-27T21:00:00+08:00
+updated: 2026-12-09
+series: building-the-garden
+project: astro-garden
+tags: ["Astro", "静态站点", "工程化", "复盘"]
+cover:
+  src: "../../assets/covers/mountain-valley.webp"
+  alt: "落日下的群峰与松林，溪流沿着山谷蜿蜒而下"
+featured: true
+---
+
+> 这不是一篇 Astro 教程，而是这个站点的设计与取舍记录：内容模型、阅读版式、搜索、部署和 DNS 配置，以及仍然适用的约束。文首关于 `.com` 的测量来自 2026 年 11 月重写前的旧版：当前 `.com` 已经重做为 Next.js 数字花园镜像，旧版的 shadcn/ui、`Reveal`、927KB 脚本和缺失 OG 图等问题不再代表现状，原始数字只作为历史基线保留。
+
+## 基线：Next.js 站点（重写前）
+
+`luoshengming.com` 在重写前是这套对照的基线。它当时用 Next.js 16、React 19、TypeScript 7、Tailwind CSS 4 和 shadcn/ui 搭建，`output: "export"` 之后部署在 GitHub Pages 上。构建、类型检查、部署都正常，自定义域名和 HTTPS 也已经跑通。
+
+旧版作为纯静态个人站，首屏成本是：
+
+- 首页加载的 JS 约 927KB，gzip 后 298KB；移动端 Lighthouse Performance 95，LCP 1.3s，TBT 260ms；
+- 首屏的标题、描述、按钮都被 `Reveal` 包着，SSR 输出 `opacity: 0`，要等 React hydration 之后才淡入；
+- 如果 JS 加载失败，首屏除了 header 和 Stack 条之外是空白的；
+- 另外还有移动端 4px 横向滚动和缺少 OG 图。
+
+旧版这些问题不是“写错了”，而是当时取舍的代价：Next.js 是一个很好的应用框架，但把单页静态站做得这么重，收益并不明显。`.cn` 用 Astro 再搭一套，不是为了替代 `.com`，而是做一次对照实验；重写后的 `.com` 已经换成同一套数字花园结构，这些旧版缺陷也随之消失。
+
+## 为什么是 Astro 7
+
+Astro 7.0 在 2026 年 6 月发布，当前版本 7.4.14。它吸引我的不是“又一个框架”，而是几个很具体的点：
+
+- 默认不向浏览器发送框架运行时，页面就是 HTML；
+- Content Collections 把内容的 schema、查询和路由串起来；
+- MDX、RSS、sitemap、Fonts API 这些内容站需要的东西，官方都有；
+- 7 的构建栈换成了 Vite 8 + Rolldown，`.astro` 编译器换成了 Rust 版本，构建很快；
+- 需要交互时仍然可以加 islands；当前用原生脚本实现阅读工具和搜索，站点不加载框架运行时。
+
+两个站的定位：
+
+- `.cn`：Astro 7，内容优先、不加载框架运行时，作为更轻的静态方案；
+- `.com`：Next.js 16，重写为与 `.cn` 同构的数字花园镜像，保留 React 生态和应用能力；
+- 两个站点共享同一套个人叙事和内容字段，但不共享运行时。
+
+## 先把地基画出来
+
+我没有先写页面，而是先定内容模型和目录：
+
+```text
+src/
+  assets/covers/
+  content/
+    notes/
+    projects/
+    series/
+  content.config.ts
+  layouts/
+  components/
+  pages/
+  styles/global.css
+  utils/
+```
+
+`src/content.config.ts` 用 `glob` loader 和 Zod 定义了笔记、项目和专栏三个集合：
+
+```ts
+const notes = defineCollection({
+  loader: glob({ base: "./src/content/notes", pattern: "**/*.{md,mdx}" }),
+  schema: ({ image }) =>
+    publicationDates.safeExtend({
+      title: z.string(),
+      description: z.string(),
+      cover: z
+        .object({ src: image(), alt: z.string().trim().min(1) })
+        .optional(),
+      series: reference("series").optional(),
+      project: reference("projects").optional(),
+      tags: z.array(z.string()).default([]),
+      draft: z.boolean().default(false),
+      featured: z.boolean().default(false),
+    }),
+});
+```
+
+有了这个 schema，标题、日期、标签、草稿状态都是类型安全的；新增一篇文章只需要丢一个 `.md` 或 `.mdx` 文件进去。标签合集、专栏、RSS、sitemap 和篇间导航都可以从同一份数据推导出来，不需要手工维护列表。
+
+页面层做了几件事：
+
+- `BaseLayout` 统一 HTML 骨架、字体、主题脚本、Header/Footer；
+- `SEO` 组件统一 title、canonical、OG/Twitter、JSON-LD、RSS link；
+- 列表页用 `SectionHeading as="h1"`，详情页用自己的 `<h1>`，保证每页只有一个 h1；
+- `withBase()` / `absoluteUrl()` 统一处理 GitHub Pages 的项目路径和自定义域名；
+- `/notes/`、`/projects/`、`/tags/<tag>/` 和详情页全部在构建时静态生成；
+- RSS、sitemap、robots、404 和按封面生成的分享图都是基础设施的一部分。
+
+## 真正花时间的地方
+
+框架本身反而是最顺的部分。真正花时间的是那些“不写业务”的基建。
+
+### 1. 让首屏不依赖 JS
+
+首屏不依赖 JS 是这套方案最重要的一条约束。Astro 版本里：
+
+- 首屏直接输出，内容从一开始就可见；
+- 移动端菜单用原生 `<details>`，没有 JS 也能打开；
+- 主题脚本放在 `<head>` 里同步执行，避免 FOUC；阅读工具和搜索脚本只做增强，正文不依赖它们；
+- 所有“隐藏内容”的样式都有无 JS 兜底。
+
+结果就是：首页 JS 5.5KB（gzip 2.8KB），文章页 11.4KB（gzip 6.0KB），即使脚本被完全阻止，正文仍然可读。
+
+### 2. basePath 与自定义域名
+
+GitHub Pages 的项目站和自定义域名，路径前缀不一样：
+
+- 预览：`https://luoshengming.github.io/personal-site-astro/`，需要 `/personal-site-astro` 前缀；
+- 正式：`https://luoshengming.cn/`，根路径。
+
+如果硬编码其中一种，切换域名时就要改一堆链接。站点用 `SITE_URL` / `BASE_PATH` 两个环境变量，在 `astro.config.mjs` 里读取：
+
+```js
+const siteUrl = process.env.SITE_URL?.trim() || "https://luoshengming.cn";
+const rawBase = process.env.BASE_PATH?.trim() || "/";
+```
+
+GitHub Actions 里的 `actions/configure-pages` 会输出 `origin` 和 `base_path`，工作流把它们注入构建。自定义域名生效前，`base_path` 是 `/personal-site-astro`；生效后变成空字符串，站内链接自动切到根路径，代码不用改。
+
+### 3. 工具链的“最新”不等于“能一起工作”
+
+几个版本约束：
+
+- TypeScript 用 6.0.3，而不是 7.0.2：`@astrojs/check` 的 peer range 还是 `^5 || ^6`，升到 7 会让 `astro check` 失效；
+- `.astro` 文件交给 Prettier + `prettier-plugin-astro`，而不是 Biome 的 HTML formatter：Biome 的 Astro 支持仍是实验性，表达式缩进会被打乱；
+- JS/TS/CSS/JSON 交给 Biome，分工明确；
+- Node 26 不再随附 Corepack，文档里的 `corepack pnpm` 会直接失败，改用 `npx --yes pnpm@12.26.0` 或全局安装；
+- `@tailwindcss/typography` 固定了有漏洞的 `postcss-selector-parser@6.0.10`，在 `pnpm-workspace.yaml` 里 override 到 6.1.6，`pnpm audit` 才干净。
+
+这些都不是“框架问题”，而是长期维护里必须处理的边界。
+
+### 4. GitHub Pages 的部署与自定义域名
+
+工作流只负责构建和部署，Pages 本身要先在仓库设置/API 里开启。`configure-pages` 的 `enablement: true` 用 `GITHUB_TOKEN` 创建 Pages 时权限不够，会报：
+
+```text
+Create Pages site failed. Resource not accessible by integration
+```
+
+自定义域名的约束：
+
+- `public/CNAME` 要在域名接好后再加，否则预览地址会重定向到还没接好的域名；
+- 域名如果曾被其他 GitHub Pages 站点占用，GitHub 会拒绝绑定并报 `custom domain is already taken`；
+- 先在 GitHub 账号设置里加 TXT 记录验证所有权，再在百度云解析里加 `_github-pages-challenge-...` 的 TXT；
+- 验证通过后，Pages 的 `protected_domain_state` 变成 `verified`，再设置 Custom domain、开 Enforce HTTPS，证书才会签发。
+
+证书由 Let's Encrypt 签发，覆盖 `luoshengming.cn` 和 `www.luoshengming.cn`。
+
+### 5. `www` 与 apex
+
+GitHub Pages 对 apex + www 的推荐配置是：
+
+- apex 用 A/AAAA 指向 GitHub Pages；
+- `www` 用 CNAME 指向 `luoshengming.github.io`；
+- GitHub Pages 会自动把 www 301 到 apex。
+
+当前两条记录都已按这个配置：`www.luoshengming.cn` 是 CNAME，apex 指向 GitHub Pages 的 A 记录；HTTP 和 HTTPS 的 `www` 都会跳到 `https://luoshengming.cn/`。
+
+## 测量结果（历史基线）
+
+下面的数字来自 2026 年 11 月的本地 production 构建与 Lighthouse 13 移动端模拟，保留为当时的历史证据；后续版本没有再重新测量，因此它们不代表站点当前性能，引用前请重新跑一次 Lighthouse。
+
+Astro 版本的数字：
+
+- 首页 JS：5.5KB raw / 2.8KB gzip（含内联脚本）；文章页：11.4KB / 6.0KB
+- 首页 CSS：52KB raw / 11KB gzip（含内联样式）；字体：111KB（三个 woff2，latin subset）
+- Lighthouse：Performance 95–99；Accessibility、Best Practices、SEO 均为 100
+- LCP 2.0–2.5s，TBT 10–240ms，CLS ≤ 0.002（本机多次运行的范围）
+
+重写前的 Next 旧版作为基线（同一台机器、同一个 Lighthouse 配置）：
+
+- 首页加载的 JS：927KB raw / 298KB gzip
+- Lighthouse：Performance 95；LCP 1.3s，TBT 260ms
+
+当时两个站的 Lighthouse 性能分接近，但首屏成本和无 JS 可读性差别很大：`.cn` 的首屏只加载几 KB 脚本，脚本被阻止时正文仍然可读；旧版 `.com` 依赖框架运行时和 hydration。对一个以内容为主的个人站来说，方向很清楚：**正文不能依赖脚本才可读**。重写后的 `.com` 仍保留 React 运行时，但导航、阅读工具与搜索只作增强；即使框架脚本加载失败，正文也始终可读。
+
+## 经验
+
+- 先定内容模型，再写组件；内容结构稳定之后，页面只是投影。
+- 首屏从第一天起就不依赖 JS；不要用 `opacity: 0` 等 hydration。
+- 域名和 DNS 的流程提前想清楚：DNS 在域名商改，Pages 的自定义域名在 GitHub 改，`public/CNAME` 最后加。
+- “最新版本”要配合 peer range 看；TypeScript 7 很好，但 `astro check` 还没准备好。
+- 格式化工具按文件类型分工，不要让一个实验性 formatter 处理所有东西。
+- OG 图、favicon、RSS、sitemap、JSON-LD 这些“非业务”的东西越早做越省事。
+- 两个站点的内容字段保持同构，更新时同步两边；不要共享运行时。
+
+## 持续维护
+
+站点的基建已经就位：内容模型、阅读版式、搜索、订阅、分享和离线能力都在跑。后续维护的重点是：
+
+- 持续写作，把真实的笔记和项目沉淀进来；
+- 保持 `.com` 和 `.cn` 的内容同步，`.com` 已重写为同一套数字花园结构；
+- 把首屏预算和可访问性当作持续指标，而不是发布前的临时检查；需要引用 Lighthouse 数字时重新测量并更新本文，不要让上面的历史数据继续充当现状。

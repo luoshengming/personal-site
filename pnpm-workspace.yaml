@@ -1,5 +1,14 @@
 ignoredBuiltDependencies:
+  - esbuild
   - sharp
   - unrs-resolver
+
+overrides:
+  # @tailwindcss/typography pins the vulnerable postcss-selector-parser 6.0.10.
+  postcss-selector-parser: 6.1.6
+  # workbox-build's glob dependency otherwise resolves vulnerable cross-spawn 7.0.6.
+  cross-spawn: 7.1.2
+
+strictDepBuilds: false
 
 minimumReleaseAge: 0

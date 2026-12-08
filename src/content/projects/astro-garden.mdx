@@ -1,0 +1,23 @@
+---
+title: "数字花园"
+description: "luoshengming.cn 的数字花园源码。笔记存成 Markdown，构建时生成搜索索引和 RSS。"
+date: 2026-11-27
+tags: ["Astro", "Tailwind CSS", "TypeScript"]
+status: "持续迭代"
+href: "https://luoshengming.cn"
+repo: "https://github.com/luoshengming/personal-site-astro"
+order: 0
+---
+
+这是一个以内容为中心的个人站点，也是 Astro 7 的实验场。
+
+## 目标
+
+- 默认不加载框架运行时，交互脚本按需提供
+- 内容集合驱动笔记和项目
+- 自动生成 RSS、sitemap 和结构化数据
+- 在 GitHub Pages 上完成纯静态部署
+
+## 技术选择
+
+站点使用 Astro 7 的静态输出、Tailwind CSS 4 和 TypeScript。没有 React，也没有客户端路由。页面的交互尽量交给 HTML 和 CSS，只有确实需要状态的地方才写一点 JavaScript。

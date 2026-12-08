@@ -1,97 +1,111 @@
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
-import { QueryProvider } from "@/components/query-provider";
+import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
-import { siteConfig } from "@/config/site";
-import { cn } from "@/lib/utils";
+import { site } from "@/data/site";
+import themeScript from "@/lib/theme-script";
+import { metadataBase, withBase } from "@/lib/url";
 import "./globals.css";
 
+const geist = localFont({
+  src: "../assets/fonts/geist-latin-wght-normal.woff2",
+  variable: "--font-geist",
+  weight: "100 900",
+  display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+});
+
+const geistMono = localFont({
+  src: "../assets/fonts/geist-mono-latin-wght-normal.woff2",
+  variable: "--font-geist-mono",
+  weight: "100 900",
+  display: "swap",
+  fallback: ["ui-monospace", "SFMono-Regular", "monospace"],
+});
+
+const newsreader = localFont({
+  src: "../assets/fonts/newsreader-latin-wght-normal.woff2",
+  variable: "--font-newsreader",
+  weight: "200 800",
+  display: "swap",
+  preload: true,
+  fallback: ["Georgia", "serif"],
+});
+
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: siteConfig.title,
-    template: `%s — ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  applicationName: siteConfig.name,
-  authors: [{ name: siteConfig.author.name, url: siteConfig.author.github }],
-  creator: siteConfig.author.name,
-  publisher: siteConfig.author.name,
-  keywords: ["luoshengming", "个人网站", "开发者", "Next.js", "React"],
-  alternates: {
-    canonical: "/",
+  metadataBase: metadataBase(),
+  title: site.title,
+  description: site.description,
+  applicationName: site.name,
+  authors: [{ name: site.author.name, url: site.author.github }],
+  creator: site.author.name,
+  publisher: site.author.name,
+  referrer: "strict-origin",
+  icons: {
+    icon: [{ url: withBase("/favicon.svg"), type: "image/svg+xml" }],
+    apple: [{ url: withBase("/apple-touch-icon.png"), sizes: "180x180" }],
   },
   openGraph: {
     type: "website",
-    locale: siteConfig.locale.replace("-", "_"),
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    title: siteConfig.title,
-    description: siteConfig.description,
+    locale: site.locale.replace("-", "_"),
+    siteName: site.name,
+    title: site.title,
+    description: site.description,
+    images: [
+      {
+        url: site.seo.image,
+        width: 1200,
+        height: 630,
+        alt: site.title,
+      },
+    ],
   },
   twitter: {
-    card: "summary",
-    title: siteConfig.title,
-    description: siteConfig.description,
-  },
-  robots: {
-    index: true,
-    follow: true,
+    card: "summary_large_image",
+    title: site.title,
+    description: site.description,
+    images: [site.seo.image],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafaf7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0d0b" },
-  ],
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
-      lang={siteConfig.locale}
-      className={cn(GeistSans.variable, GeistMono.variable)}
+      lang={site.locale}
+      className={`${geist.variable} ${geistMono.variable} ${newsreader.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <noscript
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: a noscript meta cannot be expressed as React children
+          dangerouslySetInnerHTML={{
+            __html: `<meta name="theme-color" content="${site.seo.themeColor.light}">`,
+          }}
+        />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: the theme boot script must run before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-dvh font-sans">
-        <noscript>
-          <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
-        </noscript>
-        <QueryProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem={false}
-            disableTransitionOnChange
-          >
-            <a
-              href="#main"
-              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
-            >
-              跳到主要内容
-            </a>
+        <a
+          href="#main"
+          className="sr-only rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]"
+        >
+          跳到主要内容
+        </a>
 
-            <div
-              aria-hidden="true"
-              className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-            >
-              <div className="site-grid absolute inset-0" />
-              <div className="aurora-one absolute -top-[28rem] left-1/2 h-[42rem] w-[min(90rem,140vw)] -translate-x-1/2 animate-aurora" />
-              <div className="aurora-two absolute -right-72 top-[36%] size-[36rem] animate-aurora [animation-delay:-8s]" />
-            </div>
-
-            <SiteHeader />
-            <main id="main">{children}</main>
-            <SiteFooter />
-            <Toaster />
-          </ThemeProvider>
-        </QueryProvider>
+        <SiteHeader />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <SiteFooter />
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );
