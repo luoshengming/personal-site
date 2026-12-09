@@ -82,7 +82,7 @@ export function SiteHeader() {
 
   return (
     <header className="masthead sticky top-0 z-50" data-pagefind-ignore>
-      <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center gap-2 px-5 sm:gap-5 sm:px-8">
+      <div className="site-frame site-toolbar">
         <a
           href={withBase("/")}
           className="mast-brand"
@@ -94,19 +94,17 @@ export function SiteHeader() {
           </span>
           <span>数字花园</span>
         </a>
-        <nav className="hidden items-center gap-1 md:flex" aria-label="主导航">
+        <nav
+          className="site-sections hidden items-center md:flex"
+          aria-label="主导航"
+        >
           {links.map((item) => (
-            <a
-              className="nav-item"
-              href={item.url}
-              key={item.label}
-              aria-current={item.current}
-            >
+            <a href={item.url} key={item.label} aria-current={item.current}>
               {item.label}
             </a>
           ))}
         </nav>
-        <div className="flex items-center">
+        <div className="site-tools">
           <a
             className="search-link"
             href={withBase("/search/")}

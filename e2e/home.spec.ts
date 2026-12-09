@@ -335,6 +335,17 @@ test("introduces the author and links all three sites", async ({ page }) => {
   }
 
   const footer = page.getByRole("contentinfo");
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const links =
+      width === 320
+        ? footer.locator(".footer-signature a")
+        : footer.getByRole("link");
+    const tops = await links.evaluateAll((items) =>
+      items.map((item) => Math.round(item.getBoundingClientRect().top)),
+    );
+    expect(new Set(tops).size, `footer alignment at ${width}px`).toBe(1);
+  }
   await expect(footer.getByRole("link", { name: "订阅" })).toHaveAttribute(
     "href",
     "/subscribe/",
@@ -343,12 +354,22 @@ test("introduces the author and links all three sites", async ({ page }) => {
     "href",
     site.author.github,
   );
+  const sites = footer.getByRole("navigation", { name: "站点导航" });
+  await expect(sites.locator(":scope > *")).toHaveText([
+    "数字花园 .com",
+    "数字花园 .cn",
+    "Luo Lab",
+  ]);
+  await expect(sites.locator("[aria-current=true]")).toHaveText(
+    "数字花园 .com",
+  );
   await expect(
-    footer.getByRole("link", { name: "luoshengming.cn", exact: true }),
+    sites.getByRole("link", { name: "数字花园 .cn" }),
   ).toHaveAttribute("href", site.author.site);
-  await expect(
-    footer.getByRole("link", { name: /luoshengming\.com\.cn/ }),
-  ).toHaveAttribute("href", site.author.lab);
+  await expect(sites.getByRole("link", { name: "Luo Lab" })).toHaveAttribute(
+    "href",
+    site.author.lab,
+  );
 });
 
 test.describe("reduced motion", () => {

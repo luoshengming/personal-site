@@ -249,7 +249,7 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  margin-inline-end: auto;
+  justify-self: start;
   min-height: 44px;
   font: 650 1.13rem var(--font-sans);
   white-space: nowrap;
@@ -259,7 +259,6 @@
   place-items: center;
   color: var(--primary);
 }
-.nav-item,
 .search-link {
   display: inline-flex;
   align-items: center;
@@ -271,12 +270,10 @@
   color: var(--muted-foreground);
   font-size: 0.875rem;
 }
-.nav-item[aria-current],
 .search-link[aria-current] {
   font-weight: 650;
   color: var(--primary);
 }
-.nav-item:hover,
 .search-link:hover {
   color: var(--foreground);
 }
@@ -555,7 +552,7 @@
 @media (max-width: 63.999rem) {
   /* Focusing the sticky summary must not scroll the document to clear it. */
   html:has(.mobile-toc[data-enhanced]) {
-    --reader-masthead-height: 3.5rem;
+    --reader-masthead-height: var(--site-toolbar-height);
     scroll-padding-top: var(--reader-masthead-height);
   }
   /* Keep fragment and keyboard destinations below the openable toolbar. */
