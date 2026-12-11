@@ -1,8 +1,8 @@
 export const coverAssets = {
-  "field-notebook": { width: 1024, height: 506 },
-  "mountain-valley": { width: 900, height: 600 },
-  "reading-window": { width: 1024, height: 512 },
-  "river-bridge": { width: 1024, height: 509 },
+  'field-notebook': { width: 1024, height: 506 },
+  'mountain-valley': { width: 900, height: 600 },
+  'reading-window': { width: 1024, height: 512 },
+  'river-bridge': { width: 1024, height: 509 },
 } as const;
 
 export type CoverName = keyof typeof coverAssets;
@@ -16,9 +16,9 @@ export function isCoverName(name: string): name is CoverName {
 export function coverNameFromSource(src: string): CoverName | undefined {
   const name =
     src
-      .split("/")
+      .split('/')
       .pop()
-      ?.replace(/\.[^.]+$/, "") ?? "";
+      ?.replace(/\.[^.]+$/, '') ?? '';
   return isCoverName(name) ? name : undefined;
 }
 

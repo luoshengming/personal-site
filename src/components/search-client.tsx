@@ -1,14 +1,14 @@
 // biome-ignore-all lint/performance/noImgElement: Pagefind returns ready-made lazy thumbnails; next/image cannot serve them.
-"use client";
+'use client';
 
-import { ArrowRight, Search, X } from "lucide-react";
-import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
-import { NoteCoverImage } from "@/components/note-cover-image";
-import { SectionHeading } from "@/components/section-heading";
-import { coverAssets } from "@/lib/covers";
-import type { NoteCover } from "@/lib/note-cover";
-import { basePath, withBase } from "@/lib/url";
+import { ArrowRight, Search, X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { NoteCoverImage } from '@/components/note-cover-image';
+import { SectionHeading } from '@/components/section-heading';
+import { coverAssets } from '@/lib/covers';
+import type { NoteCover } from '@/lib/note-cover';
+import { basePath, withBase } from '@/lib/url';
 
 type ResultData = {
   url: string;
@@ -23,10 +23,7 @@ type SearchIndex = {
     excerptLength: number;
     ranking: { metaWeights: Record<string, number> };
   }): Promise<void>;
-  search(
-    query: string,
-    options: { filters?: { kind: string } },
-  ): Promise<{ results: Hit[] }>;
+  search(query: string, options: { filters?: { kind: string } }): Promise<{ results: Hit[] }>;
 };
 
 export type SearchKind = { value: string; label: string; count: number };
@@ -52,18 +49,18 @@ type Props = {
 const historyKey = `garden:${basePath}/search-history`;
 const batchSize = 8;
 const searchArtCover: NoteCover = {
-  name: "reading-window",
-  ...coverAssets["reading-window"],
-  alt: "",
+  name: 'reading-window',
+  ...coverAssets['reading-window'],
+  alt: '',
 };
 
 function loadIndex(): Promise<SearchIndex> {
-  const importer = new Function("path", "return import(path)") as (
+  const importer = new Function('path', 'return import(path)') as (
     path: string,
   ) => Promise<SearchIndex>;
-  return importer(withBase("/pagefind/pagefind.js")).then(async (api) => {
+  return importer(withBase('/pagefind/pagefind.js')).then(async (api) => {
     await api.options({
-      baseUrl: withBase("/"),
+      baseUrl: withBase('/'),
       excerptLength: 28,
       ranking: {
         metaWeights: {
@@ -83,15 +80,15 @@ function loadIndex(): Promise<SearchIndex> {
 function markedText(excerpt: string): ReactNode[] {
   // Pagefind escapes the text and only emits <mark> for highlights. Parse it
   // inertly, keep text and marks, and never copy other elements or attributes.
-  const template = document.createElement("template");
+  const template = document.createElement('template');
   template.innerHTML = excerpt;
   let key = 0;
   const copy = (source: Node): ReactNode[] => {
     const nodes: ReactNode[] = [];
     for (const child of source.childNodes) {
       if (child.nodeType === Node.TEXT_NODE) {
-        nodes.push(child.textContent ?? "");
-      } else if (child instanceof HTMLElement && child.tagName === "MARK") {
+        nodes.push(child.textContent ?? '');
+      } else if (child instanceof HTMLElement && child.tagName === 'MARK') {
         nodes.push(<mark key={`mark-${key++}`}>{copy(child)}</mark>);
       } else {
         nodes.push(...copy(child));
@@ -111,11 +108,11 @@ export function SearchClient({
   totalSeries,
 }: Props) {
   const [enhanced, setEnhanced] = useState(false);
-  const [query, setQuery] = useState("");
-  const [scope, setScope] = useState("all");
+  const [query, setQuery] = useState('');
+  const [scope, setScope] = useState('all');
   const [hits, setHits] = useState<ResultData[]>([]);
   const [displayed, setDisplayed] = useState(batchSize);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState('');
   const [error, setError] = useState(false);
   const [searching, setSearching] = useState(false);
   const [recentTerms, setRecentTerms] = useState<string[]>([]);
@@ -132,17 +129,13 @@ export function SearchClient({
   useEffect(() => {
     setEnhanced(true);
     try {
-      const stored: unknown = JSON.parse(
-        sessionStorage.getItem(historyKey) ?? "[]",
-      );
+      const stored: unknown = JSON.parse(sessionStorage.getItem(historyKey) ?? '[]');
       if (Array.isArray(stored)) {
         setRecentTerms(
           stored
             .filter(
               (term): term is string =>
-                typeof term === "string" &&
-                term.length > 0 &&
-                term.length <= 200,
+                typeof term === 'string' && term.length > 0 && term.length <= 200,
             )
             .slice(0, 5),
         );
@@ -152,26 +145,24 @@ export function SearchClient({
     }
 
     const params = new URLSearchParams(window.location.search);
-    const initialQuery = (params.get("q") ?? "").slice(0, 200);
-    const initialScope =
-      kinds.find((kind) => kind.value === params.get("scope"))?.value ?? "all";
+    const initialQuery = (params.get('q') ?? '').slice(0, 200);
+    const initialScope = kinds.find((kind) => kind.value === params.get('scope'))?.value ?? 'all';
     setQuery(initialQuery);
     setScope(initialScope);
     if (initialQuery) void schedule(initialQuery, initialScope, 0);
-    focusOnReady.current = window.location.hash === "#garden-query";
+    focusOnReady.current = window.location.hash === '#garden-query';
 
     const onPopState = () => {
       const next = new URLSearchParams(window.location.search);
-      const nextQuery = (next.get("q") ?? "").slice(0, 200);
-      const nextScope =
-        kinds.find((kind) => kind.value === next.get("scope"))?.value ?? "all";
+      const nextQuery = (next.get('q') ?? '').slice(0, 200);
+      const nextScope = kinds.find((kind) => kind.value === next.get('scope'))?.value ?? 'all';
       setQuery(nextQuery);
       setScope(nextScope);
       void schedule(nextQuery, nextScope, 0);
     };
-    window.addEventListener("popstate", onPopState);
+    window.addEventListener('popstate', onPopState);
     return () => {
-      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener('popstate', onPopState);
       window.clearTimeout(debounce.current);
     };
     // The initial query is read once when the page loads.
@@ -186,7 +177,7 @@ export function SearchClient({
 
   useEffect(() => {
     if (focusIndex === null) return;
-    const link = results.current?.children[focusIndex]?.querySelector("a");
+    const link = results.current?.children[focusIndex]?.querySelector('a');
     link?.focus();
     setFocusIndex(null);
   }, [focusIndex]);
@@ -203,19 +194,17 @@ export function SearchClient({
   function rememberQuery(term: string) {
     const value = term.trim();
     if (!value) return;
-    saveHistory(
-      [value, ...recentTerms.filter((entry) => entry !== value)].slice(0, 5),
-    );
+    saveHistory([value, ...recentTerms.filter((entry) => entry !== value)].slice(0, 5));
   }
 
   function updateUrl(term: string, scopeValue: string) {
     const url = new URL(window.location.href);
-    if (term) url.searchParams.set("q", term);
-    else url.searchParams.delete("q");
-    if (term && scopeValue !== "all") url.searchParams.set("scope", scopeValue);
-    else url.searchParams.delete("scope");
+    if (term) url.searchParams.set('q', term);
+    else url.searchParams.delete('q');
+    if (term && scopeValue !== 'all') url.searchParams.set('scope', scopeValue);
+    else url.searchParams.delete('scope');
     if (url.href !== window.location.href) {
-      window.history.replaceState(window.history.state, "", url);
+      window.history.replaceState(window.history.state, '', url);
     }
   }
 
@@ -226,15 +215,11 @@ export function SearchClient({
       if (id !== generation.current) return;
       const result = await api.search(
         term,
-        scopeValue === "all" ? {} : { filters: { kind: scopeValue } },
+        scopeValue === 'all' ? {} : { filters: { kind: scopeValue } },
       );
       if (id !== generation.current) return;
       const found = (
-        await Promise.all(
-          result.results
-            .filter((hit) => hit.score > 0)
-            .map((hit) => hit.data()),
-        )
+        await Promise.all(result.results.filter((hit) => hit.score > 0).map((hit) => hit.data()))
       ).filter(Boolean);
       if (id !== generation.current) return;
       setHits(found);
@@ -243,7 +228,7 @@ export function SearchClient({
       setStatus(
         found.length
           ? `找到 ${found.length} 条结果`
-          : "没有找到匹配内容。试试更短的关键词，或换一个搜索范围。",
+          : '没有找到匹配内容。试试更短的关键词，或换一个搜索范围。',
       );
     } catch {
       if (id !== generation.current) return;
@@ -251,7 +236,7 @@ export function SearchClient({
       setSearching(false);
       setError(true);
       setHits([]);
-      setStatus("搜索索引暂时无法读取。可以重试，或从下方目录继续浏览。");
+      setStatus('搜索索引暂时无法读取。可以重试，或从下方目录继续浏览。');
     }
   }
 
@@ -264,10 +249,10 @@ export function SearchClient({
     setDisplayed(batchSize);
     setSearching(Boolean(term));
     if (!term) {
-      setStatus("");
+      setStatus('');
       return;
     }
-    setStatus("正在查找…");
+    setStatus('正在查找…');
     debounce.current = window.setTimeout(() => {
       void run(id, term, scopeValue);
     }, delay);
@@ -279,15 +264,15 @@ export function SearchClient({
   }
 
   function clearQuery() {
-    setQuery("");
+    setQuery('');
     input.current?.focus();
-    void schedule("", scope, 0);
+    void schedule('', scope, 0);
   }
 
   const showResults = Boolean(query);
   const visibleHits = hits.slice(0, displayed);
   const kindLabel = (kind: string | undefined) =>
-    kinds.find((entry) => entry.value === kind)?.label ?? "笔记";
+    kinds.find((entry) => entry.value === kind)?.label ?? '笔记';
 
   return (
     <div className="garden-search mx-auto w-full max-w-6xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12">
@@ -301,7 +286,7 @@ export function SearchClient({
               totalSeries && `${totalSeries} 个专栏`,
             ]
               .filter(Boolean)
-              .join(" · ")}
+              .join(' · ')}
           </p>
         </div>
         <div className="search-art" aria-hidden="true">
@@ -315,7 +300,7 @@ export function SearchClient({
           <form
             id="garden-search-form"
             className="query-field"
-            action={withBase("/search/")}
+            action={withBase('/search/')}
             hidden={!enhanced}
             onSubmit={(event) => {
               event.preventDefault();
@@ -352,11 +337,7 @@ export function SearchClient({
                 void schedule(value, scope, 140);
               }}
               onKeyDown={(event) => {
-                if (
-                  event.key === "Escape" &&
-                  !event.nativeEvent.isComposing &&
-                  query
-                ) {
+                if (event.key === 'Escape' && !event.nativeEvent.isComposing && query) {
                   event.preventDefault();
                   clearQuery();
                 }
@@ -383,11 +364,9 @@ export function SearchClient({
       <section id="search-matches" aria-label="搜索结果" hidden={!showResults}>
         <fieldset className="search-scopes" aria-label="搜索范围">
           <legend className="sr-only">搜索范围</legend>
-          {["all", ...kinds.map((kind) => kind.value)].map((value) => {
+          {['all', ...kinds.map((kind) => kind.value)].map((value) => {
             const label =
-              value === "all"
-                ? "全部"
-                : kinds.find((kind) => kind.value === value)?.label;
+              value === 'all' ? '全部' : kinds.find((kind) => kind.value === value)?.label;
             return (
               <label key={value}>
                 <input
@@ -402,44 +381,27 @@ export function SearchClient({
             );
           })}
         </fieldset>
-        <p
-          id="search-status"
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-        >
+        <p id="search-status" role="status" aria-live="polite" aria-atomic="true">
           {status}
         </p>
-        <ul
-          id="search-results"
-          className="result-list"
-          aria-label="匹配内容"
-          ref={results}
-        >
+        <ul id="search-results" className="result-list" aria-label="匹配内容" ref={results}>
           {visibleHits.map((data) => {
             const section = data.sub_results.find(
-              (result) =>
-                result.url.includes("#") && result.title !== data.meta.title,
+              (result) => result.url.includes('#') && result.title !== data.meta.title,
             );
             return (
               <li className="search-hit" key={data.url}>
                 <div className="hit-copy">
                   <span className="hit-meta">
-                    {[kindLabel(data.meta.kind), data.meta.date]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    {[kindLabel(data.meta.kind), data.meta.date].filter(Boolean).join(' · ')}
                   </span>
                   <h2>
-                    <a
-                      className="hit-title"
-                      href={data.url}
-                      onClick={() => rememberQuery(query)}
-                    >
+                    <a className="hit-title" href={data.url} onClick={() => rememberQuery(query)}>
                       {data.meta.title ?? data.url}
                     </a>
                   </h2>
                   <p className="hit-excerpt">
-                    {markedText(data.excerpt || data.meta.description || "")}
+                    {markedText(data.excerpt || data.meta.description || '')}
                   </p>
                   {section ? (
                     <a
@@ -447,7 +409,7 @@ export function SearchClient({
                       href={section.url}
                       onClick={() => rememberQuery(query)}
                     >
-                      <span>跳到「{section.title}」</span>{" "}
+                      <span>跳到「{section.title}」</span>{' '}
                       <ArrowRight aria-hidden="true" className="size-3.5" />
                     </a>
                   ) : null}
@@ -537,7 +499,7 @@ export function SearchClient({
         <section>
           <div className="browse-heading">
             <h2>最近的笔记</h2>
-            <a className="text-action" href={withBase("/notes/")}>
+            <a className="text-action" href={withBase('/notes/')}>
               全部笔记 <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           </div>
@@ -577,7 +539,7 @@ export function SearchClient({
               </li>
             ))}
           </ul>
-          <a className="text-action mt-3" href={withBase("/projects/")}>
+          <a className="text-action mt-3" href={withBase('/projects/')}>
             浏览项目 <ArrowRight className="size-4" aria-hidden="true" />
           </a>
         </section>

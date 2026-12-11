@@ -1,22 +1,22 @@
-import { SectionHeading } from "@/components/section-heading";
-import { SubscribeFeed } from "@/components/subscribe-feed";
-import { getNoteSeries, getPublishedNotes } from "@/lib/content";
-import { JsonLd, jsonLd, pageMetadata } from "@/lib/seo";
-import { absoluteUrl } from "@/lib/url";
+import { SectionHeading } from '@/components/section-heading';
+import { SubscribeFeed } from '@/components/subscribe-feed';
+import { getNoteSeries, getPublishedNotes } from '@/lib/content';
+import { JsonLd, jsonLd, pageMetadata } from '@/lib/seo';
+import { absoluteUrl } from '@/lib/url';
 
 export const metadata = pageMetadata({
-  path: "/subscribe/",
-  title: "订阅数字花园",
-  description: "通过 RSS 订阅全部笔记，或只关注你喜欢的专栏。",
+  path: '/subscribe/',
+  title: '订阅数字花园',
+  description: '通过 RSS 订阅全部笔记，或只关注你喜欢的专栏。',
 });
 
 export default function SubscribePage() {
   const groups = getNoteSeries(getPublishedNotes());
   const feeds = [
     {
-      title: "全部笔记",
-      description: "每一篇新发表的笔记，包含所有专栏。",
-      path: "/rss.xml",
+      title: '全部笔记',
+      description: '每一篇新发表的笔记，包含所有专栏。',
+      path: '/rss.xml',
     },
     ...groups.map((group) => ({
       title: group.data.title,
@@ -45,10 +45,10 @@ export default function SubscribePage() {
       </div>
       <JsonLd
         data={jsonLd({
-          schemaType: "WebPage",
-          title: "订阅数字花园",
-          description: "通过 RSS 订阅全部笔记，或只关注你喜欢的专栏。",
-          path: "/subscribe/",
+          schemaType: 'WebPage',
+          title: '订阅数字花园',
+          description: '通过 RSS 订阅全部笔记，或只关注你喜欢的专栏。',
+          path: '/subscribe/',
         })}
       />
     </div>

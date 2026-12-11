@@ -1,18 +1,14 @@
-import { ArrowRight, ChevronLeft } from "lucide-react";
-import { NoteCard } from "@/components/note-card";
-import { NoteCoverImage } from "@/components/note-cover-image";
-import { ProjectCard } from "@/components/project-card";
-import { SectionHeading } from "@/components/section-heading";
-import { Tag } from "@/components/ui/tag";
-import {
-  collectTags,
-  getPublishedNotes,
-  getPublishedProjects,
-} from "@/lib/content";
-import { formatDate } from "@/lib/date";
-import { getNoteCover } from "@/lib/note-cover";
-import { JsonLd, jsonLd, pageMetadata } from "@/lib/seo";
-import { topicDirectory, withBase } from "@/lib/url";
+import { ArrowRight, ChevronLeft } from 'lucide-react';
+import { NoteCard } from '@/components/note-card';
+import { NoteCoverImage } from '@/components/note-cover-image';
+import { ProjectCard } from '@/components/project-card';
+import { SectionHeading } from '@/components/section-heading';
+import { Tag } from '@/components/ui/tag';
+import { collectTags, getPublishedNotes, getPublishedProjects } from '@/lib/content';
+import { formatDate } from '@/lib/date';
+import { getNoteCover } from '@/lib/note-cover';
+import { JsonLd, jsonLd, pageMetadata } from '@/lib/seo';
+import { topicDirectory, withBase } from '@/lib/url';
 
 export const dynamicParams = false;
 
@@ -29,24 +25,16 @@ export function generateStaticParams() {
   return allTags.map(({ name }) => ({ tag: name }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ tag: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ tag: string }> }) {
   const tag = decodeTag((await params).tag);
-  const notes = getPublishedNotes().filter((note) =>
-    note.data.tags.includes(tag),
-  );
-  const projects = getPublishedProjects().filter((project) =>
-    project.data.tags.includes(tag),
-  );
+  const notes = getPublishedNotes().filter((note) => note.data.tags.includes(tag));
+  const projects = getPublishedProjects().filter((project) => project.data.tags.includes(tag));
   const count = [
     notes.length && `${notes.length} 篇笔记`,
     projects.length && `${projects.length} 个项目`,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(' · ');
   return pageMetadata({
     title: `${tag} · 主题`,
     description: `数字花园中与${tag}相关的${count}。`,
@@ -55,18 +43,12 @@ export async function generateMetadata({
   });
 }
 
-export default async function TopicPage({
-  params,
-}: {
-  params: Promise<{ tag: string }>;
-}) {
+export default async function TopicPage({ params }: { params: Promise<{ tag: string }> }) {
   const tag = decodeTag((await params).tag);
   const allNotes = getPublishedNotes();
   const allProjects = getPublishedProjects();
   const notes = allNotes.filter((note) => note.data.tags.includes(tag));
-  const projects = allProjects.filter((project) =>
-    project.data.tags.includes(tag),
-  );
+  const projects = allProjects.filter((project) => project.data.tags.includes(tag));
   const [leadNote, ...moreNotes] = notes;
   const lead = leadNote ?? projects[0];
   const listedProjects = leadNote ? projects : projects.slice(1);
@@ -75,7 +57,7 @@ export default async function TopicPage({
     projects.length && `${projects.length} 个项目`,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(' · ');
   const related = collectTags(notes, projects)
     .filter(({ name }) => name !== tag)
     .sort((a, b) => b.count - a.count)
@@ -92,7 +74,7 @@ export default async function TopicPage({
         <SectionHeading as="h1" title={tag} />
         <p>{count}</p>
       </header>
-      <article className={leadNote ? "topic-lead with-cover" : "topic-lead"}>
+      <article className={leadNote ? 'topic-lead with-cover' : 'topic-lead'}>
         {leadNote ? (
           <div className="lead-art">
             <NoteCoverImage cover={getNoteCover(leadNote)} />
@@ -100,7 +82,7 @@ export default async function TopicPage({
         ) : null}
         <div className="lead-copy">
           <p className="lead-meta">
-            {leadNote ? "最新笔记" : "项目"} <span aria-hidden="true">·</span>{" "}
+            {leadNote ? '最新笔记' : '项目'} <span aria-hidden="true">·</span>{' '}
             {leadNote ? (
               <time dateTime={leadNote.data.date.toISOString()}>
                 {formatDate(leadNote.data.date)}
@@ -113,10 +95,10 @@ export default async function TopicPage({
           <p className="lead-desc">{lead.data.description}</p>
           <a
             className="lead-open"
-            href={withBase(`/${leadNote ? "notes" : "projects"}/${lead.id}/`)}
-            aria-label={`${leadNote ? "阅读笔记" : "查看项目"}：${lead.data.title}`}
+            href={withBase(`/${leadNote ? 'notes' : 'projects'}/${lead.id}/`)}
+            aria-label={`${leadNote ? '阅读笔记' : '查看项目'}：${lead.data.title}`}
           >
-            {leadNote ? "阅读笔记" : "查看项目"}
+            {leadNote ? '阅读笔记' : '查看项目'}
             <ArrowRight className="size-4" aria-hidden="true" />
           </a>
         </div>
@@ -132,7 +114,7 @@ export default async function TopicPage({
         ) : null}
         {listedProjects.length > 0 ? (
           <section className="topic-section">
-            <h2>{leadNote ? "相关项目" : "更多项目"}</h2>
+            <h2>{leadNote ? '相关项目' : '更多项目'}</h2>
             {listedProjects.map((project) => (
               <ProjectCard project={project} key={project.id} />
             ))}
@@ -149,7 +131,7 @@ export default async function TopicPage({
       </div>
       <JsonLd
         data={jsonLd({
-          schemaType: "CollectionPage",
+          schemaType: 'CollectionPage',
           title: `${tag} · 主题`,
           description: `数字花园中与${tag}相关的${count}。`,
           path: `/tags/${encodeURIComponent(tag)}/`,

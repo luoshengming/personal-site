@@ -1,12 +1,12 @@
-import { Rss } from "lucide-react";
-import { GitHubIcon } from "@/components/icons/github-icon";
-import { site } from "@/data/site";
-import { withBase } from "@/lib/url";
+import { Rss } from 'lucide-react';
+import { GitHubIcon } from '@/components/icons/github-icon';
+import { site } from '@/data/site';
+import { withBase } from '@/lib/url';
 
 const sites = [
-  { label: "数字花园 .com", url: site.url },
-  { label: "数字花园 .cn", url: site.author.site },
-  { label: "Luo Lab", url: site.author.lab },
+  { label: '数字花园 .com', url: site.url },
+  { label: '数字花园 .cn', url: site.author.site },
+  { label: 'Luo Lab', url: site.author.lab },
 ];
 
 export function SiteFooter() {
@@ -14,11 +14,11 @@ export function SiteFooter() {
     <footer className="site-frame site-colophon" data-pagefind-ignore>
       <div className="footer-line">
         <div className="footer-signature">
-          <a className="footer-owner" href={withBase("/")} title="数字花园首页">
+          <a className="footer-owner" href={withBase('/')} title="数字花园首页">
             © {new Date().getFullYear()} {site.author.name}
             <span className="sr-only">，返回数字花园首页</span>
           </a>
-          <a href={withBase("/subscribe/")}>
+          <a href={withBase('/subscribe/')}>
             <Rss className="size-3.5" aria-hidden="true" />
             订阅
           </a>

@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { Bookmark } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { NoteCard } from "@/components/note-card";
-import { SaveNote } from "@/components/save-note";
-import type { Note } from "@/lib/content";
-import { archiveYear } from "@/lib/date";
-import { isSaved, observeReadingList } from "@/lib/reading-list";
+import { Bookmark } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { NoteCard } from '@/components/note-card';
+import { SaveNote } from '@/components/save-note';
+import type { Note } from '@/lib/content';
+import { archiveYear } from '@/lib/date';
+import { isSaved, observeReadingList } from '@/lib/reading-list';
 
 type Props = {
   notes: Note[];
@@ -34,25 +34,19 @@ export function NotesArchive({ notes }: Props) {
     setEnhanced(true);
     const sync = () => {
       const active = document.activeElement;
-      const row =
-        active instanceof Element ? active.closest("[data-note-row]") : null;
-      pendingRow.current =
-        row instanceof HTMLElement ? (row.dataset.noteRow ?? null) : null;
-      setSavedIds(
-        new Set(
-          notes.filter((note) => isSaved(note.id)).map((note) => note.id),
-        ),
-      );
-      setSavedOnly(window.location.hash === "#saved");
+      const row = active instanceof Element ? active.closest('[data-note-row]') : null;
+      pendingRow.current = row instanceof HTMLElement ? (row.dataset.noteRow ?? null) : null;
+      setSavedIds(new Set(notes.filter((note) => isSaved(note.id)).map((note) => note.id)));
+      setSavedOnly(window.location.hash === '#saved');
     };
-    const syncView = () => setSavedOnly(window.location.hash === "#saved");
+    const syncView = () => setSavedOnly(window.location.hash === '#saved');
     const cleanup = observeReadingList(sync);
-    window.addEventListener("hashchange", syncView);
-    window.addEventListener("popstate", sync);
+    window.addEventListener('hashchange', syncView);
+    window.addEventListener('popstate', sync);
     return () => {
       cleanup();
-      window.removeEventListener("hashchange", syncView);
-      window.removeEventListener("popstate", sync);
+      window.removeEventListener('hashchange', syncView);
+      window.removeEventListener('popstate', sync);
     };
   }, [notes]);
 
@@ -66,9 +60,9 @@ export function NotesArchive({ notes }: Props) {
 
   const selectView = (saved: boolean) => {
     const url = new URL(window.location.href);
-    url.hash = saved ? "saved" : "";
+    url.hash = saved ? 'saved' : '';
     if (url.href !== window.location.href) {
-      window.history.pushState(null, "", url);
+      window.history.pushState(null, '', url);
     }
     setSavedOnly(saved);
   };
@@ -99,15 +93,12 @@ export function NotesArchive({ notes }: Props) {
             ref={savedView}
             onClick={() => selectView(true)}
           >
-            <Bookmark aria-hidden="true" className="size-3.5" /> 稍后读{" "}
-            <span>{savedIds.size}</span>
+            <Bookmark aria-hidden="true" className="size-3.5" /> 稍后读 <span>{savedIds.size}</span>
           </button>
         </fieldset>
       </div>
       <p className="sr-only" role="status">
-        {savedOnly
-          ? `稍后读，共 ${visibleCount} 篇`
-          : `全部笔记，共 ${notes.length} 篇`}
+        {savedOnly ? `稍后读，共 ${visibleCount} 篇` : `全部笔记，共 ${notes.length} 篇`}
       </p>
       <div hidden={!empty} className="border-b border-border py-12">
         <h3 className="font-serif text-2xl">还没有收藏的笔记</h3>
@@ -126,19 +117,13 @@ export function NotesArchive({ notes }: Props) {
         </button>
       </div>
       {years.map(([year, items]) => {
-        const visible = items.filter(
-          (note) => !savedOnly || savedIds.has(note.id),
-        );
+        const visible = items.filter((note) => !savedOnly || savedIds.has(note.id));
         if (visible.length === 0) return null;
         return (
           <section data-archive-year className="mt-6" key={year}>
             <h3 className="font-mono text-xs text-muted-foreground">{year}</h3>
             {visible.map((note) => (
-              <div
-                data-note-row={note.id}
-                className="archive-row"
-                key={note.id}
-              >
+              <div data-note-row={note.id} className="archive-row" key={note.id}>
                 <NoteCard note={note} headingLevel="h4" />
                 <SaveNote id={note.id} title={note.data.title} compact />
               </div>

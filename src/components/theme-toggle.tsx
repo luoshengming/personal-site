@@ -1,52 +1,46 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import { site } from "@/data/site";
+import { useEffect } from 'react';
+import { site } from '@/data/site';
 
 const labels = {
-  dark: "切换到浅色模式",
-  light: "切换到深色模式",
+  dark: '切换到浅色模式',
+  light: '切换到深色模式',
 };
 
 export function ThemeToggle() {
   useEffect(() => {
     const root = document.documentElement;
-    const toggle = document.querySelector<HTMLButtonElement>(
-      "[data-theme-toggle]",
-    );
-    const system = window.matchMedia("(prefers-color-scheme: dark)");
+    const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+    const system = window.matchMedia('(prefers-color-scheme: dark)');
 
-    function storedTheme(): "dark" | "light" | null {
+    function storedTheme(): 'dark' | 'light' | null {
       try {
-        const value = localStorage.getItem("theme");
-        return value === "dark" || value === "light" ? value : null;
+        const value = localStorage.getItem('theme');
+        return value === 'dark' || value === 'light' ? value : null;
       } catch {
         return null;
       }
     }
 
     function applyTheme(dark: boolean, persist: boolean) {
-      root.classList.toggle("dark", dark);
-      root.style.colorScheme = dark ? "dark" : "light";
-      root.dataset.theme = dark ? "dark" : "light";
-      const browserTheme = document.querySelector<HTMLMetaElement>(
-        'meta[name="theme-color"]',
-      );
+      root.classList.toggle('dark', dark);
+      root.style.colorScheme = dark ? 'dark' : 'light';
+      root.dataset.theme = dark ? 'dark' : 'light';
+      const browserTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
       if (browserTheme) {
-        browserTheme.content = dark
-          ? site.seo.themeColor.dark
-          : site.seo.themeColor.light;
+        browserTheme.content = dark ? site.seo.themeColor.dark : site.seo.themeColor.light;
       }
 
       if (toggle) {
         const label = dark ? labels.dark : labels.light;
-        toggle.setAttribute("aria-label", label);
-        toggle.setAttribute("title", label);
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('title', label);
       }
 
       if (persist) {
         try {
-          localStorage.setItem("theme", dark ? "dark" : "light");
+          localStorage.setItem('theme', dark ? 'dark' : 'light');
         } catch {
           // Storage can be unavailable in private modes; the session still works.
         }
@@ -54,7 +48,7 @@ export function ThemeToggle() {
     }
 
     const onClick = () => {
-      applyTheme(!root.classList.contains("dark"), true);
+      applyTheme(!root.classList.contains('dark'), true);
     };
 
     const onSystemChange = (event: MediaQueryListEvent) => {
@@ -65,19 +59,19 @@ export function ThemeToggle() {
     };
 
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== null && event.key !== "theme") return;
+      if (event.key !== null && event.key !== 'theme') return;
       const stored = storedTheme();
-      applyTheme(stored ? stored === "dark" : system.matches, false);
+      applyTheme(stored ? stored === 'dark' : system.matches, false);
     };
 
-    toggle?.addEventListener("click", onClick);
-    system.addEventListener("change", onSystemChange);
-    window.addEventListener("storage", onStorage);
-    applyTheme(root.classList.contains("dark"), false);
+    toggle?.addEventListener('click', onClick);
+    system.addEventListener('change', onSystemChange);
+    window.addEventListener('storage', onStorage);
+    applyTheme(root.classList.contains('dark'), false);
     return () => {
-      toggle?.removeEventListener("click", onClick);
-      system.removeEventListener("change", onSystemChange);
-      window.removeEventListener("storage", onStorage);
+      toggle?.removeEventListener('click', onClick);
+      system.removeEventListener('change', onSystemChange);
+      window.removeEventListener('storage', onStorage);
     };
   }, []);
 

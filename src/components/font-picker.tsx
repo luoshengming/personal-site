@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { Check, ChevronDown, Type } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { basePath } from "@/lib/url";
+import { Check, ChevronDown, Type } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { basePath } from '@/lib/url';
 
 const sizes = [
-  { value: "standard", label: "标准字号" },
-  { value: "large", label: "大字号" },
-  { value: "extra", label: "特大字号" },
+  { value: 'standard', label: '标准字号' },
+  { value: 'large', label: '大字号' },
+  { value: 'extra', label: '特大字号' },
 ] as const;
 
-type Size = (typeof sizes)[number]["value"];
+type Size = (typeof sizes)[number]['value'];
 
 const storageKey = `garden:${basePath}/font-size`;
 
@@ -23,20 +23,20 @@ function sizeLabel(size: Size): string {
 }
 
 export function FontPicker() {
-  const [size, setSize] = useState<Size>("standard");
+  const [size, setSize] = useState<Size>('standard');
   const [open, setOpen] = useState(false);
   const [above, setAbove] = useState(false);
   const picker = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const article = document.querySelector<HTMLElement>("article");
+    const article = document.querySelector<HTMLElement>('article');
     function restore() {
       try {
         const saved = localStorage.getItem(storageKey);
         const next = sizes.find((entry) => entry.value === saved)?.value;
-        setSize(next ?? "standard");
-        applySize(article, next ?? "standard");
+        setSize(next ?? 'standard');
+        applySize(article, next ?? 'standard');
       } catch {
         // Reading preferences stay local to this page when storage is blocked.
       }
@@ -46,8 +46,8 @@ export function FontPicker() {
       if (!event.key || event.key === storageKey) restore();
     };
     const onPageShow = () => restore();
-    window.addEventListener("storage", onStorage);
-    window.addEventListener("pageshow", onPageShow);
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('pageshow', onPageShow);
     const onPointerDown = (event: PointerEvent) => {
       if (
         picker.current?.open &&
@@ -57,16 +57,16 @@ export function FontPicker() {
         setOpen(false);
       }
     };
-    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener('pointerdown', onPointerDown);
     return () => {
-      window.removeEventListener("storage", onStorage);
-      window.removeEventListener("pageshow", onPageShow);
-      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', onPageShow);
+      document.removeEventListener('pointerdown', onPointerDown);
     };
   }, []);
 
   useEffect(() => {
-    applySize(document.querySelector<HTMLElement>("article"), size);
+    applySize(document.querySelector<HTMLElement>('article'), size);
   }, [size]);
 
   const closePicker = () => {
@@ -79,14 +79,14 @@ export function FontPicker() {
       className="size-picker"
       data-font-picker
       open={open}
-      data-above={above ? "" : undefined}
+      data-above={above ? '' : undefined}
       ref={picker}
       onToggle={(event) => {
         const next = event.currentTarget.open;
         setOpen(next);
         if (!next) return;
         const element = trigger.current;
-        const choices = picker.current?.querySelector<HTMLElement>(".choices");
+        const choices = picker.current?.querySelector<HTMLElement>('.choices');
         if (!element || !choices) return;
         const { top, bottom } = element.getBoundingClientRect();
         const below = document.documentElement.clientHeight - bottom;
@@ -94,7 +94,7 @@ export function FontPicker() {
       }}
       onKeyDown={(event) => {
         if (!open) return;
-        if (event.key === "Tab") {
+        if (event.key === 'Tab') {
           requestAnimationFrame(() => {
             if (!picker.current?.contains(document.activeElement)) {
               setOpen(false);
@@ -102,8 +102,8 @@ export function FontPicker() {
           });
         }
         if (
-          event.key === "Escape" ||
-          (event.key === "Enter" && event.target instanceof HTMLInputElement)
+          event.key === 'Escape' ||
+          (event.key === 'Enter' && event.target instanceof HTMLInputElement)
         ) {
           event.preventDefault();
           closePicker();

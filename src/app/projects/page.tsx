@@ -1,13 +1,13 @@
-import { ProjectCard } from "@/components/project-card";
-import { SectionHeading } from "@/components/section-heading";
-import { TopicLinks } from "@/components/topic-links";
-import { getPublishedProjects } from "@/lib/content";
-import { JsonLd, jsonLd, pageMetadata } from "@/lib/seo";
+import { ProjectCard } from '@/components/project-card';
+import { SectionHeading } from '@/components/section-heading';
+import { TopicLinks } from '@/components/topic-links';
+import { getPublishedProjects } from '@/lib/content';
+import { JsonLd, jsonLd, pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  path: "/projects/",
-  title: "项目",
-  description: "luoshengming 正在构建的项目和实验。",
+  path: '/projects/',
+  title: '项目',
+  description: 'luoshengming 正在构建的项目和实验。',
 });
 
 export default function ProjectsPage() {
@@ -29,10 +29,10 @@ export default function ProjectsPage() {
       </div>
       <JsonLd
         data={jsonLd({
-          schemaType: "CollectionPage",
-          title: "项目",
-          description: "luoshengming 正在构建的项目和实验。",
-          path: "/projects/",
+          schemaType: 'CollectionPage',
+          title: '项目',
+          description: 'luoshengming 正在构建的项目和实验。',
+          path: '/projects/',
         })}
       />
     </section>

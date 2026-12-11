@@ -1,25 +1,25 @@
-import { Clock } from "lucide-react";
-import { site } from "@/data/site";
-import { formatDate } from "@/lib/date";
-import { withBase } from "@/lib/url";
+import { Clock } from 'lucide-react';
+import { site } from '@/data/site';
+import { formatDate } from '@/lib/date';
+import { withBase } from '@/lib/url';
 
 type Props = { date: Date; updated?: Date; minutes: number };
 
 export function NoteByline({ date, updated, minutes }: Props) {
   return (
     <>
-      <a href={withBase("/#about")} rel="author" className="text-action">
+      <a href={withBase('/#about')} rel="author" className="text-action">
         {site.author.name}
       </a>
       <span>
-        发布于{" "}
+        发布于{' '}
         <time className="font-mono" dateTime={date.toISOString()}>
           {formatDate(date)}
         </time>
       </span>
       {updated ? (
         <span>
-          修订于{" "}
+          修订于{' '}
           <time className="font-mono" dateTime={updated.toISOString()}>
             {formatDate(updated)}
           </time>

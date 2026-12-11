@@ -1,31 +1,27 @@
-import { ArrowUpRight, GitBranch } from "lucide-react";
-import { notFound } from "next/navigation";
-import type { ComponentType } from "react";
-import { ReadingLayout } from "@/components/reading-layout";
-import { Badge, Button } from "@/components/ui/badge";
-import { getPublishedProjects, isDevelopment, projects } from "@/lib/content";
-import { formatDate } from "@/lib/date";
-import { JsonLd, jsonLd, pageMetadata } from "@/lib/seo";
-import { getHeadings } from "@/lib/toc";
-import { withBase } from "@/lib/url";
+import { ArrowUpRight, GitBranch } from 'lucide-react';
+import { notFound } from 'next/navigation';
+import type { ComponentType } from 'react';
+import { ReadingLayout } from '@/components/reading-layout';
+import { Badge, Button } from '@/components/ui/badge';
+import { getPublishedProjects, isDevelopment, projects } from '@/lib/content';
+import { formatDate } from '@/lib/date';
+import { JsonLd, jsonLd, pageMetadata } from '@/lib/seo';
+import { getHeadings } from '@/lib/toc';
+import { withBase } from '@/lib/url';
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
   return getPublishedProjects().map((project) => ({
-    slug: project.id.split("/"),
+    slug: project.id.split('/'),
   }));
 }
 
 function findProject(slug: string[]): (typeof projects)[number] | undefined {
-  return projects.find((project) => project.id === slug.join("/"));
+  return projects.find((project) => project.id === slug.join('/'));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string[] }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }) {
   const { slug } = await params;
   const project = findProject(slug);
   if (!project) return {};
@@ -33,24 +29,20 @@ export async function generateMetadata({
     title: project.data.title,
     description: project.data.description,
     path: `/projects/${project.id}/`,
-    type: "article",
+    type: 'article',
     published: project.data.date,
     tags: project.data.tags,
   });
 }
 
-export default async function ProjectPage({
-  params,
-}: {
-  params: Promise<{ slug: string[] }>;
-}) {
+export default async function ProjectPage({ params }: { params: Promise<{ slug: string[] }> }) {
   const { slug } = await params;
   const project = findProject(slug);
   if (!project || (project.data.draft && !isDevelopment)) notFound();
 
-  const { default: Content } = (await import(
-    `@/content/projects/${project.file}`
-  )) as { default: ComponentType };
+  const { default: Content } = (await import(`@/content/projects/${project.file}`)) as {
+    default: ComponentType;
+  };
   const headings = getHeadings(project.body);
   const { title, description, date, tags, status, href, repo } = project.data;
 
@@ -88,7 +80,7 @@ export default async function ProjectPage({
       <Content />
       <JsonLd
         data={jsonLd({
-          schemaType: "Article",
+          schemaType: 'Article',
           title,
           description,
           path: `/projects/${project.id}/`,

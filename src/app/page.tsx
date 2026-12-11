@@ -1,17 +1,17 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { NoteCoverImage } from "@/components/note-cover-image";
-import { ProjectCard } from "@/components/project-card";
-import { SectionHeading } from "@/components/section-heading";
-import { SpecimenPlate } from "@/components/specimen-plate";
-import { site } from "@/data/site";
-import { getPublishedNotes, getPublishedProjects } from "@/lib/content";
-import { formatDate } from "@/lib/date";
-import { getNoteCover } from "@/lib/note-cover";
-import { getReadingTime } from "@/lib/reading-time";
-import { JsonLd, jsonLd, pageMetadata } from "@/lib/seo";
-import { withBase } from "@/lib/url";
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { NoteCoverImage } from '@/components/note-cover-image';
+import { ProjectCard } from '@/components/project-card';
+import { SectionHeading } from '@/components/section-heading';
+import { SpecimenPlate } from '@/components/specimen-plate';
+import { site } from '@/data/site';
+import { getPublishedNotes, getPublishedProjects } from '@/lib/content';
+import { formatDate } from '@/lib/date';
+import { getNoteCover } from '@/lib/note-cover';
+import { getReadingTime } from '@/lib/reading-time';
+import { JsonLd, jsonLd, pageMetadata } from '@/lib/seo';
+import { withBase } from '@/lib/url';
 
-export const metadata = pageMetadata({ path: "/" });
+export const metadata = pageMetadata({ path: '/' });
 
 export default function Home() {
   const notes = getPublishedNotes();
@@ -27,15 +27,11 @@ export default function Home() {
             <p className="cover-byline">
               <span>{site.author.name}</span>
               <span aria-hidden="true">·</span>
-              <time dateTime={cover.data.date.toISOString()}>
-                {formatDate(cover.data.date)}
-              </time>
+              <time dateTime={cover.data.date.toISOString()}>{formatDate(cover.data.date)}</time>
             </p>
           ) : null}
-          <h1 id="cover-title">{cover?.data.title ?? "数字花园"}</h1>
-          <p className="cover-deck">
-            {cover?.data.description ?? site.description}
-          </p>
+          <h1 id="cover-title">{cover?.data.title ?? '数字花园'}</h1>
+          <p className="cover-deck">{cover?.data.description ?? site.description}</p>
           {cover ? (
             <a
               className="cover-link"
@@ -56,7 +52,7 @@ export default function Home() {
           <section aria-labelledby="latest-heading">
             <div className="section-line">
               <h2 id="latest-heading">最近的笔记</h2>
-              <a className="text-action" href={withBase("/notes/")}>
+              <a className="text-action" href={withBase('/notes/')}>
                 全部笔记 <ArrowRight className="size-4" aria-hidden="true" />
               </a>
             </div>
@@ -87,7 +83,7 @@ export default function Home() {
           <section aria-labelledby="projects-heading">
             <div className="section-line">
               <h2 id="projects-heading">项目</h2>
-              <a className="text-action" href={withBase("/projects/")}>
+              <a className="text-action" href={withBase('/projects/')}>
                 全部项目 <ArrowRight className="size-4" aria-hidden="true" />
               </a>
             </div>
@@ -116,8 +112,7 @@ export default function Home() {
             ))}
           </ul>
           <a className="text-action" href={site.author.github}>
-            在 GitHub 上看我的代码{" "}
-            <ArrowUpRight className="size-4" aria-hidden="true" />
+            在 GitHub 上看我的代码 <ArrowUpRight className="size-4" aria-hidden="true" />
           </a>
         </div>
         <div className="about-plate">
@@ -126,9 +121,9 @@ export default function Home() {
       </section>
       <JsonLd
         data={jsonLd({
-          schemaType: "WebSite",
+          schemaType: 'WebSite',
           description: site.description,
-          path: "/",
+          path: '/',
         })}
       />
     </div>

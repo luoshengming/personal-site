@@ -1,5 +1,5 @@
-import { topicUrl } from "@/lib/url";
-import { cn } from "@/lib/utils";
+import { topicUrl } from '@/lib/url';
+import { cn } from '@/lib/utils';
 
 type Props = {
   tag: string;
@@ -12,7 +12,7 @@ export function Tag({ tag, count, className }: Props) {
     <a
       href={topicUrl(tag)}
       className={cn(
-        "inline-flex min-h-8 items-center justify-center rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11",
+        'inline-flex min-h-8 items-center justify-center rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11',
         className,
       )}
     >

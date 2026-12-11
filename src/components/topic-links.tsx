@@ -1,5 +1,5 @@
-import { ChevronRight } from "lucide-react";
-import { topicDirectory, topicUrl, withBase } from "@/lib/url";
+import { ChevronRight } from 'lucide-react';
+import { topicDirectory, topicUrl, withBase } from '@/lib/url';
 
 type Props = { label: string; topics: string[] };
 

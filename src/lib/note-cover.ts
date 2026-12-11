@@ -1,5 +1,5 @@
-import type { Note } from "@/lib/content";
-import { type CoverName, coverAssets, coverNameFromSource } from "@/lib/covers";
+import type { Note } from '@/lib/content';
+import { type CoverName, coverAssets, coverNameFromSource } from '@/lib/covers';
 
 export type NoteCover = {
   name: CoverName;
@@ -9,9 +9,9 @@ export type NoteCover = {
 };
 
 const defaultCover: NoteCover = {
-  name: "mountain-valley",
-  ...coverAssets["mountain-valley"],
-  alt: "落日下的群峰与松林，溪流沿着山谷蜿蜒而下",
+  name: 'mountain-valley',
+  ...coverAssets['mountain-valley'],
+  alt: '落日下的群峰与松林，溪流沿着山谷蜿蜒而下',
 };
 
 export function resolveCover(src: string | undefined, alt: string): NoteCover {
@@ -22,7 +22,5 @@ export function resolveCover(src: string | undefined, alt: string): NoteCover {
 }
 
 export function getNoteCover(note?: Note): NoteCover {
-  return note?.data.cover
-    ? resolveCover(note.data.cover.src, note.data.cover.alt)
-    : defaultCover;
+  return note?.data.cover ? resolveCover(note.data.cover.src, note.data.cover.alt) : defaultCover;
 }

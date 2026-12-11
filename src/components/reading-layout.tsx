@@ -1,17 +1,17 @@
-import { ChevronDown } from "lucide-react";
-import type { ReactNode } from "react";
-import { NoteCoverImage } from "@/components/note-cover-image";
-import { Toc } from "@/components/toc";
-import { TocTracker } from "@/components/toc-tracker";
-import { Tag } from "@/components/ui/tag";
-import { formatDate } from "@/lib/date";
-import type { NoteCover } from "@/lib/note-cover";
-import type { TocHeading } from "@/lib/toc";
-import { withBase } from "@/lib/url";
-import { cn } from "@/lib/utils";
+import { ChevronDown } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { NoteCoverImage } from '@/components/note-cover-image';
+import { Toc } from '@/components/toc';
+import { TocTracker } from '@/components/toc-tracker';
+import { Tag } from '@/components/ui/tag';
+import { formatDate } from '@/lib/date';
+import type { NoteCover } from '@/lib/note-cover';
+import type { TocHeading } from '@/lib/toc';
+import { withBase } from '@/lib/url';
+import { cn } from '@/lib/utils';
 
 type Props = {
-  section: "notes" | "projects";
+  section: 'notes' | 'projects';
   title: string;
   description: string;
   date: Date;
@@ -41,35 +41,29 @@ export function ReadingLayout({
   navigation,
   children,
 }: Props) {
-  const isNote = section === "notes";
-  const kind = isNote ? "note" : "project";
-  const tocHeadings = headings.filter(
-    (heading) => heading.depth === 2 || heading.depth === 3,
-  );
+  const isNote = section === 'notes';
+  const kind = isNote ? 'note' : 'project';
+  const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
   const hasToc = tocHeadings.length > 1;
 
   return (
     <>
       <article
         className={cn(
-          "mx-auto w-full max-w-6xl px-5 pb-4 pt-9 sm:px-8 sm:pt-12",
-          hasToc && "with-rail",
+          'mx-auto w-full max-w-6xl px-5 pb-4 pt-9 sm:px-8 sm:pt-12',
+          hasToc && 'with-rail',
         )}
         data-pagefind-body
         data-pagefind-filter={`kind:${kind}`}
         data-pagefind-meta={`kind:${kind}`}
       >
-        <div className={!cover ? "reading-frame" : undefined}>
-          <a
-            className="text-action"
-            href={withBase(`/${section}/`)}
-            data-pagefind-ignore
-          >
-            <span aria-hidden="true">←</span> {isNote ? "所有笔记" : "所有项目"}
+        <div className={!cover ? 'reading-frame' : undefined}>
+          <a className="text-action" href={withBase(`/${section}/`)} data-pagefind-ignore>
+            <span aria-hidden="true">←</span> {isNote ? '所有笔记' : '所有项目'}
           </a>
           <header
             data-pagefind-meta={`date:${formatDate(date)}`}
-            className={cn("reader-head", cover && "with-art")}
+            className={cn('reader-head', cover && 'with-art')}
           >
             <div>
               {series}
@@ -107,8 +101,7 @@ export function ReadingLayout({
               data-pagefind-ignore
             >
               <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm text-primary">
-                本文目录{" "}
-                <span className="current-heading" data-current-heading />
+                本文目录 <span className="current-heading" data-current-heading />
                 <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
               </summary>
               <Toc headings={tocHeadings} />

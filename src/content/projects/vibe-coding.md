@@ -1,10 +1,9 @@
 ---
-
-title: "Vibe Coding"
-description: "一个用来和 AI 一起写应用的开发平台。"
+title: 'Vibe Coding'
+description: '一个用来和 AI 一起写应用的开发平台。'
 date: 2026-11-18
-tags: ["AI", "Platform"]
-status: "构建中"
+tags: ['AI', 'Platform']
+status: '构建中'
 order: 2
 ---
 

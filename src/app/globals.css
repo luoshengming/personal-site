@@ -1,21 +1,19 @@
 /* biome-ignore-all lint/style/noDescendingSpecificity: merged scoped component styles; selectors target disjoint trees and reordering would change the intentional cascade. */
-@import "./tokens.generated.css";
-@import "tailwindcss";
-@plugin "@tailwindcss/typography";
+@import './tokens.generated.css';
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-sans:
-    -apple-system, BlinkMacSystemFont, var(--font-geist), system-ui, "Segoe UI",
-    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
-    sans-serif;
+    -apple-system, BlinkMacSystemFont, var(--font-geist), system-ui, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --font-serif:
-    var(--font-newsreader), "Noto Serif SC", "Songti SC", "STSong", "SimSun",
-    Georgia, serif;
+    var(--font-newsreader), 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
   --font-mono:
-    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, "Liberation Mono", monospace;
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    'Liberation Mono', monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -102,27 +100,25 @@
   --tw-prose-td-borders: var(--border);
 }
 
-.prose :where(h1, h2, h3, h4):not(:where([class~="not-prose"] *)) {
+.prose :where(h1, h2, h3, h4):not(:where([class~='not-prose'] *)) {
   font-family:
-    var(--font-newsreader), "Noto Serif SC", "Songti SC", "STSong", "SimSun",
-    Georgia, serif;
+    var(--font-newsreader), 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
   font-weight: 500;
   letter-spacing: -0.02em;
 }
 
-.prose :where(a):not(:where([class~="not-prose"] *)) {
+.prose :where(a):not(:where([class~='not-prose'] *)) {
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
-.prose :where(blockquote):not(:where([class~="not-prose"] *)) {
+.prose :where(blockquote):not(:where([class~='not-prose'] *)) {
   font-family:
-    var(--font-newsreader), "Noto Serif SC", "Songti SC", "STSong", "SimSun",
-    Georgia, serif;
+    var(--font-newsreader), 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
   font-style: normal;
 }
 
-.prose :where(code):not(:where(pre *, [class~="not-prose"] *)) {
+.prose :where(code):not(:where(pre *, [class~='not-prose'] *)) {
   border: 1px solid var(--border);
   border-radius: 0.35rem;
   background-color: var(--muted);
@@ -131,8 +127,8 @@
   font-weight: 400;
 }
 
-.prose :where(code):not(:where(pre *, [class~="not-prose"] *))::before,
-.prose :where(code):not(:where(pre *, [class~="not-prose"] *))::after {
+.prose :where(code):not(:where(pre *, [class~='not-prose'] *))::before,
+.prose :where(code):not(:where(pre *, [class~='not-prose'] *))::after {
   content: none;
 }
 
@@ -237,8 +233,7 @@
     -webkit-backdrop-filter: saturate(150%) blur(18px);
   }
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more),
-  (forced-colors: active) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .masthead {
     background: var(--background);
     backdrop-filter: none;
@@ -560,10 +555,10 @@
     scroll-margin-top: 4.25rem;
   }
 }
-article[data-font-size="large"] .prose {
+article[data-font-size='large'] .prose {
   font-size: 1.15rem;
 }
-article[data-font-size="extra"] .prose {
+article[data-font-size='extra'] .prose {
   font-size: 1.3rem;
 }
 @media (min-width: 64rem) {
@@ -581,7 +576,7 @@ article[data-font-size="extra"] .prose {
   }
 }
 
-.toc-link[aria-current="location"] {
+.toc-link[aria-current='location'] {
   color: var(--primary);
   font-weight: 650;
   text-decoration: underline;
@@ -600,7 +595,7 @@ article[data-font-size="extra"] .prose {
   display: none;
   margin-inline-start: 0.5rem;
 }
-.tools:has([aria-pressed="true"]) .list-link {
+.tools:has([aria-pressed='true']) .list-link {
   display: inline-flex;
 }
 .tools > button {
@@ -686,10 +681,10 @@ article[data-font-size="extra"] .prose {
   opacity: 0;
   cursor: pointer;
 }
-.choices label:has([value="large"]) {
+.choices label:has([value='large']) {
   font-size: 1.15rem;
 }
-.choices label:has([value="extra"]) {
+.choices label:has([value='extra']) {
   font-size: 1.3rem;
 }
 .choices label:has(:checked) {
@@ -726,10 +721,10 @@ article[data-font-size="extra"] .prose {
 .save-note:hover {
   background: var(--muted);
 }
-.save-note[aria-pressed="true"] {
+.save-note[aria-pressed='true'] {
   color: var(--primary);
 }
-.save-note[aria-pressed="true"] svg {
+.save-note[aria-pressed='true'] svg {
   fill: currentColor;
 }
 .save-note.compact {
@@ -929,8 +924,8 @@ article[data-font-size="extra"] .prose {
   font-size: 0.82rem;
   cursor: pointer;
 }
-.specimen:has(#plate-fern:checked) label[for="plate-fern"],
-.specimen:has(#plate-ginkgo:checked) label[for="plate-ginkgo"] {
+.specimen:has(#plate-fern:checked) label[for='plate-fern'],
+.specimen:has(#plate-ginkgo:checked) label[for='plate-ginkgo'] {
   background: var(--cover-ink);
   color: var(--cover-paper);
   font-weight: 600;
@@ -991,8 +986,8 @@ article[data-font-size="extra"] .prose {
 .viewer-toolbar button:hover {
   background: var(--muted);
 }
-#plate-viewer [data-zoom][aria-pressed="false"] svg:last-child,
-#plate-viewer [data-zoom][aria-pressed="true"] svg:first-child {
+#plate-viewer [data-zoom][aria-pressed='false'] svg:last-child,
+#plate-viewer [data-zoom][aria-pressed='true'] svg:first-child {
   display: none;
 }
 .viewer-image {
@@ -1035,8 +1030,8 @@ article[data-font-size="extra"] .prose {
     filter: none;
     mix-blend-mode: normal;
   }
-  .specimen:has(#plate-fern:checked) label[for="plate-fern"],
-  .specimen:has(#plate-ginkgo:checked) label[for="plate-ginkgo"] {
+  .specimen:has(#plate-fern:checked) label[for='plate-fern'],
+  .specimen:has(#plate-ginkgo:checked) label[for='plate-ginkgo'] {
     outline: 2px solid Highlight;
     outline-offset: -3px;
   }
@@ -1063,7 +1058,7 @@ article[data-font-size="extra"] .prose {
   color: var(--muted-foreground);
   font-size: 0.875rem;
 }
-.list-switch [aria-pressed="true"] {
+.list-switch [aria-pressed='true'] {
   background: var(--background);
   box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 16%, transparent);
   color: var(--foreground);
@@ -1105,7 +1100,7 @@ article[data-font-size="extra"] .prose {
     min-height: 1.5rem;
     padding-inline-end: 2.75rem;
   }
-  .archive-row [role="status"]:not(:empty) {
+  .archive-row [role='status']:not(:empty) {
     position: absolute;
     inset-inline-end: 0;
     top: 100%;
@@ -1125,7 +1120,7 @@ article[data-font-size="extra"] .prose {
 .search-mast {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  grid-template-areas: "intro art" "field art";
+  grid-template-areas: 'intro art' 'field art';
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--cover-paper);
@@ -1368,7 +1363,7 @@ article[data-font-size="extra"] .prose {
 @media (max-width: 39.99rem) {
   .search-mast {
     grid-template-columns: minmax(0, 1fr) 29%;
-    grid-template-areas: "intro art" "field field";
+    grid-template-areas: 'intro art' 'field field';
   }
   .search-art {
     min-height: 0;
@@ -1467,7 +1462,7 @@ article[data-font-size="extra"] .prose {
   font-weight: 550;
 }
 .lead-open::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
 }
@@ -1501,7 +1496,7 @@ article[data-font-size="extra"] .prose {
   .topic-lead:not(.with-cover) .lead-copy {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "meta description" "title action";
+    grid-template-areas: 'meta description' 'title action';
     column-gap: 2rem;
   }
   .topic-lead:not(.with-cover) .lead-meta {

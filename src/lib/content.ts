@@ -1,12 +1,12 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
-import { VFile } from "vfile";
-import { matter } from "vfile-matter";
-import { z } from "zod";
-import { assertCoverName } from "@/lib/covers";
-import { publicationDates } from "@/lib/publication-dates";
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { VFile } from 'vfile';
+import { matter } from 'vfile-matter';
+import { z } from 'zod';
+import { assertCoverName } from '@/lib/covers';
+import { publicationDates } from '@/lib/publication-dates';
 
-const contentRoot = join(process.cwd(), "src", "content");
+const contentRoot = join(process.cwd(), 'src', 'content');
 
 const coverSchema = z.object({
   src: z.string(),
@@ -29,7 +29,7 @@ const projectSchema = z.object({
   description: z.string(),
   date: z.coerce.date(),
   tags: z.array(z.string()).default([]),
-  status: z.enum(["持续迭代", "维护中", "构建中"]).default("持续迭代"),
+  status: z.enum(['持续迭代', '维护中', '构建中']).default('持续迭代'),
   href: z.union([z.url(), z.string().regex(/^\/(?!\/)/)]).optional(),
   repo: z.url().optional(),
   order: z.number().default(0),
@@ -70,7 +70,7 @@ export type TagSummary = {
   count: number;
 };
 
-export const isDevelopment = process.env.NODE_ENV === "development";
+export const isDevelopment = process.env.NODE_ENV === 'development';
 
 function walk(directory: string): string[] {
   const entries = readdirSync(directory, { withFileTypes: true });
@@ -83,9 +83,9 @@ function walk(directory: string): string[] {
 
 function entryId(file: string, base: string): string {
   return relative(base, file)
-    .replace(/\.[^.]+$/, "")
+    .replace(/\.[^.]+$/, '')
     .split(sep)
-    .join("/");
+    .join('/');
 }
 
 function readMarkdownCollection<Data>(
@@ -98,7 +98,7 @@ function readMarkdownCollection<Data>(
     .map((file) => {
       const virtual = new VFile({
         path: file,
-        value: readFileSync(file, "utf8"),
+        value: readFileSync(file, 'utf8'),
       });
       matter(virtual, { strip: true });
       const result = schema.safeParse(virtual.data.matter);
@@ -109,7 +109,7 @@ function readMarkdownCollection<Data>(
       }
       return {
         id: entryId(file, base),
-        file: relative(base, file).split(sep).join("/"),
+        file: relative(base, file).split(sep).join('/'),
         body: String(virtual),
         data: result.data,
       };
@@ -117,13 +117,11 @@ function readMarkdownCollection<Data>(
 }
 
 function readSeriesCollection(): Array<{ id: string; data: SeriesData }> {
-  const base = join(contentRoot, "series");
+  const base = join(contentRoot, 'series');
   return walk(base)
-    .filter((file) => file.endsWith(".json"))
+    .filter((file) => file.endsWith('.json'))
     .map((file) => {
-      const parsed = seriesSchema.safeParse(
-        JSON.parse(readFileSync(file, "utf8")),
-      );
+      const parsed = seriesSchema.safeParse(JSON.parse(readFileSync(file, 'utf8')));
       if (!parsed.success) {
         throw new Error(
           `Invalid series in ${relative(contentRoot, file)}: ${parsed.error.message}`,
@@ -133,25 +131,20 @@ function readSeriesCollection(): Array<{ id: string; data: SeriesData }> {
     });
 }
 
-export const notes: Note[] = readMarkdownCollection("notes", noteSchema);
+export const notes: Note[] = readMarkdownCollection('notes', noteSchema);
 for (const note of notes) {
   if (note.data.cover) {
     assertCoverName(note.data.cover.src, `notes/${note.file}`);
   }
 }
-export const projects: Project[] = readMarkdownCollection(
-  "projects",
-  projectSchema,
-);
+export const projects: Project[] = readMarkdownCollection('projects', projectSchema);
 export const seriesEntries = readSeriesCollection();
 
 export function getPublishedNotes(): Note[] {
   return notes
     .filter((note) => isDevelopment || !note.data.draft)
     .sort(
-      (a, b) =>
-        b.data.date.getTime() - a.data.date.getTime() ||
-        b.id.localeCompare(a.id, "en"),
+      (a, b) => b.data.date.getTime() - a.data.date.getTime() || b.id.localeCompare(a.id, 'en'),
     );
 }
 
@@ -175,8 +168,7 @@ export function getNoteSeries(notes: Note[]): NoteSeries[] {
   for (const note of notes.toReversed()) {
     if (!note.data.series) continue;
     const group = groups.get(note.data.series);
-    if (!group)
-      throw new Error(`Unknown series "${note.data.series}" in ${note.id}`);
+    if (!group) throw new Error(`Unknown series "${note.data.series}" in ${note.id}`);
     group.notes.push(note);
   }
   return [...groups.values()].filter((group) => group.notes.length > 0);
@@ -193,5 +185,5 @@ export function collectTags(notes: Note[], projects: Project[]): TagSummary[] {
 
   return [...counts.entries()]
     .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+    .sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
 }

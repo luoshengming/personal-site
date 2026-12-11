@@ -1,7 +1,5 @@
 # luoshengming.com
 
-> 本仓库是私有工作区的发布快照；改动在上游完成，随发布提交带出。
-
 luoshengming 的数字花园在 `.com` 域名的 Next.js 版本，与 Astro 版 [luoshengming.cn](https://luoshengming.cn) 保持同一套内容、视觉与交互契约。目标是长期维护、持续跟进最新前端技术，并与 AI 协作开发。
 
 - 正式域名：https://luoshengming.com
@@ -9,22 +7,24 @@ luoshengming 的数字花园在 `.com` 域名的 Next.js 版本，与 Astro 版 
 
 ## 技术栈
 
-| 层     | 选型                                             |
-| ------ | ------------------------------------------------ |
-| 框架   | Next.js（App Router、Turbopack、静态导出）       |
-| UI     | React（Server Components + Client Components）   |
-| 语言   | TypeScript（strict）                             |
-| 样式   | Tailwind CSS 4，设计 token 由 `design:sync` 生成 |
-| 内容   | 本地 Markdown/MDX、VFile / vfile-matter、Zod     |
-| 搜索   | Pagefind（构建后索引 `out/`）                    |
-| 离线   | Workbox 生成的 Service Worker                    |
-| 测试   | Vitest + Testing Library、Playwright + axe       |
-| 规范   | Biome                                            |
-| 包管理 | pnpm                                             |
+| 层     | 选型                                           |
+| ------ | ---------------------------------------------- |
+| 框架   | Next.js（App Router、Turbopack、静态导出）     |
+| UI     | React（Server Components + Client Components） |
+| 语言   | TypeScript（strict）                           |
+| 样式   | Tailwind CSS 4，设计 token 由生成流程产出      |
+| 内容   | 本地 Markdown/MDX、VFile / vfile-matter、Zod   |
+| 搜索   | Pagefind（构建后索引 `out/`）                  |
+| 离线   | Workbox 生成的 Service Worker                  |
+| 测试   | Vitest + Testing Library、Playwright + axe     |
+| 规范   | Biome                                          |
+| 包管理 | pnpm                                           |
+
+> 版本以 `package.json` 为准。
 
 ## 本地开发
 
-项目固定使用 pnpm 12。如果本机全局 pnpm 不是 12，用 `npx --yes pnpm@12.26.0` 调用（Node 25 起不再随附 Corepack，不要依赖 `corepack pnpm`）：
+要求 Node.js >= 26.14.0。项目固定使用 pnpm 12（`packageManager` 为 12.26.0）；Node 25 起不再随附 Corepack，不要依赖 `corepack pnpm`。
 
 ```bash
 pnpm install
@@ -33,18 +33,24 @@ pnpm build      # 生成图片变体、静态导出到 out/、Pagefind 索引、
 pnpm start      # 预览 out/ 静态产物
 pnpm typecheck
 pnpm lint
+pnpm format
 pnpm test
 pnpm test:e2e
 pnpm knip
 ```
 
-要求 Node.js >= 26.14.0。
+如果本机 pnpm 不是 12，用 `npx --yes pnpm@12.26.0` 执行同一组命令：
+
+```bash
+npx --yes pnpm@12.26.0 install
+npx --yes pnpm@12.26.0 dev
+```
 
 ## 目录结构
 
 ```text
 src/
-  app/                     # 路由、布局、元数据、RSS、robots、sitemap、manifest
+  app/                     # 路由、布局、元数据、RSS、robots、sitemap、manifest；globals.css、tokens.generated.css
   assets/                  # 封面源图与本地字体
   content/                 # 笔记、项目、专栏（Markdown/MDX/JSON）
   components/              # 站点组件与客户端交互
@@ -53,7 +59,6 @@ src/
   lib/seo.tsx              # 每页 Metadata 与 JSON-LD
   lib/url.ts               # base path、canonical 与绝对地址
   mdx-components.tsx       # MDX 全局组件（宽代码块键盘滚动）
-  styles                   # 见 app/globals.css 与 tokens.generated.css
 public/.nojekyll           # 关闭 GitHub Pages 的 Jekyll 处理
 public/CNAME               # 自定义域名 luoshengming.com
 scripts/                   # 图片变体、Service Worker、静态预览
@@ -90,6 +95,6 @@ Pages 已启用，Source 为 **GitHub Actions**。Pull Request 会触发 `.githu
 
 ## 内容与设计
 
-- 设计 token 的源在 `apps/sites/toolkit/design`，不要手改 `src/app/tokens.generated.css`；改完运行 `pnpm design:sync`。
+- 设计 token 由生成流程产出，不要手改 `src/app/tokens.generated.css`。
 - 颜色、字体、阅读版式与无 JavaScript 兜底在 `src/app/globals.css`。
 - 详细协作约定见 [AGENTS.md](./AGENTS.md)。

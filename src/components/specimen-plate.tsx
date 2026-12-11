@@ -1,30 +1,30 @@
 // biome-ignore-all lint/performance/noImgElement: plates are pre-sized static assets; the viewer reuses the loaded image and next/image cannot express either behavior without changing it.
-"use client";
+'use client';
 
-import { Maximize2, Minus, Plus, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { withBase } from "@/lib/url";
+import { Maximize2, Minus, Plus, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { withBase } from '@/lib/url';
 
 const specimens = [
   {
-    id: "fern",
-    label: "蕨",
-    latin: "Dryopteris",
-    alt: "三支蕨叶从卷曲的嫩芽旁舒展，叶片上刻着细密的纹路",
+    id: 'fern',
+    label: '蕨',
+    latin: 'Dryopteris',
+    alt: '三支蕨叶从卷曲的嫩芽旁舒展，叶片上刻着细密的纹路',
   },
   {
-    id: "ginkgo",
-    label: "银杏",
-    latin: "Ginkgo biloba",
-    alt: "银杏枝上的扇形叶片沿细枝展开，可见放射状叶脉",
+    id: 'ginkgo',
+    label: '银杏',
+    latin: 'Ginkgo biloba',
+    alt: '银杏枝上的扇形叶片沿细枝展开，可见放射状叶脉',
   },
 ];
 
 export function SpecimenPlate() {
   const [enhanced, setEnhanced] = useState(false);
   const [zoom, setZoom] = useState(false);
-  const [caption, setCaption] = useState("植物图版");
-  const [detail, setDetail] = useState({ src: "", alt: "" });
+  const [caption, setCaption] = useState('植物图版');
+  const [detail, setDetail] = useState({ src: '', alt: '' });
   const viewer = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -32,10 +32,10 @@ export function SpecimenPlate() {
   }, []);
 
   const openPlate = (figure: HTMLElement | null) => {
-    const source = figure?.querySelector("img");
+    const source = figure?.querySelector('img');
     if (!viewer.current || !source) return;
     setDetail({ src: source.currentSrc, alt: source.alt });
-    setCaption(figure?.querySelector("figcaption")?.textContent?.trim() ?? "");
+    setCaption(figure?.querySelector('figcaption')?.textContent?.trim() ?? '');
     setZoom(false);
     viewer.current.showModal();
   };
@@ -70,9 +70,7 @@ export function SpecimenPlate() {
                   aria-haspopup="dialog"
                   aria-label={`放大${plant.label}图版`}
                   title="放大图版"
-                  onClick={(event) =>
-                    openPlate(event.currentTarget.closest("figure"))
-                  }
+                  onClick={(event) => openPlate(event.currentTarget.closest('figure'))}
                 >
                   <Maximize2 aria-hidden="true" className="size-4" />
                 </button>
@@ -86,11 +84,7 @@ export function SpecimenPlate() {
         ))}
         <div className="plate-select">
           {specimens.map((plant) => (
-            <label
-              htmlFor={`plate-${plant.id}`}
-              title={plant.label}
-              key={plant.id}
-            >
+            <label htmlFor={`plate-${plant.id}`} title={plant.label} key={plant.id}>
               {plant.label}
             </label>
           ))}
@@ -100,13 +94,13 @@ export function SpecimenPlate() {
       <dialog
         id="plate-viewer"
         aria-labelledby="plate-caption"
-        className={zoom ? "original-size" : undefined}
+        className={zoom ? 'original-size' : undefined}
         ref={viewer}
         onClick={(event) => {
           if (event.target === viewer.current) viewer.current?.close();
         }}
         onKeyDown={(event) => {
-          if (event.key === "Escape") viewer.current?.close();
+          if (event.key === 'Escape') viewer.current?.close();
         }}
       >
         <div className="viewer-toolbar">

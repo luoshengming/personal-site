@@ -1,12 +1,11 @@
 ---
-
-title: "personal-site"
-description: "部署在 luoshengming.com 的 Next.js 数字花园。"
+title: 'personal-site'
+description: '部署在 luoshengming.com 的 Next.js 数字花园。'
 date: 2026-11-26
-tags: ["Next.js", "React", "TypeScript"]
-status: "维护中"
-href: "https://luoshengming.com"
-repo: "https://github.com/luoshengming/personal-site"
+tags: ['Next.js', 'React', 'TypeScript']
+status: '维护中'
+href: 'https://luoshengming.com'
+repo: 'https://github.com/luoshengming/personal-site'
 order: 1
 ---
 

@@ -18,9 +18,7 @@ export function projectReferenceIds(
   includeDrafts: boolean,
 ): Set<string> {
   return new Set(
-    projects
-      .filter((project) => includeDrafts || !project.data.draft)
-      .map((project) => project.id),
+    projects.filter((project) => includeDrafts || !project.data.draft).map((project) => project.id),
   );
 }
 

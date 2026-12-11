@@ -1,16 +1,16 @@
-import { Rss } from "lucide-react";
-import { NotesArchive } from "@/components/notes-archive";
-import { SectionHeading } from "@/components/section-heading";
-import { SeriesCover } from "@/components/series-cover";
-import { TopicLinks } from "@/components/topic-links";
-import { getNoteSeries, getPublishedNotes } from "@/lib/content";
-import { JsonLd, jsonLd, pageMetadata } from "@/lib/seo";
-import { withBase } from "@/lib/url";
+import { Rss } from 'lucide-react';
+import { NotesArchive } from '@/components/notes-archive';
+import { SectionHeading } from '@/components/section-heading';
+import { SeriesCover } from '@/components/series-cover';
+import { TopicLinks } from '@/components/topic-links';
+import { getNoteSeries, getPublishedNotes } from '@/lib/content';
+import { JsonLd, jsonLd, pageMetadata } from '@/lib/seo';
+import { withBase } from '@/lib/url';
 
 export const metadata = pageMetadata({
-  path: "/notes/",
-  title: "笔记",
-  description: "luoshengming 的建站、阅读与写作笔记，按专栏和时间归档。",
+  path: '/notes/',
+  title: '笔记',
+  description: 'luoshengming 的建站、阅读与写作笔记，按专栏和时间归档。',
 });
 
 export default function NotesPage() {
@@ -22,7 +22,7 @@ export default function NotesPage() {
     <section className="mx-auto w-full max-w-6xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <SectionHeading as="h1" title="笔记档案" />
-        <a href={withBase("/subscribe/")} className="text-action">
+        <a href={withBase('/subscribe/')} className="text-action">
           <Rss className="size-4" aria-hidden="true" /> 订阅 RSS
         </a>
       </header>
@@ -39,11 +39,10 @@ export default function NotesPage() {
       </div>
       <JsonLd
         data={jsonLd({
-          schemaType: "CollectionPage",
-          title: "笔记",
-          description:
-            "luoshengming 的建站、阅读与写作笔记，按专栏和时间归档。",
-          path: "/notes/",
+          schemaType: 'CollectionPage',
+          title: '笔记',
+          description: 'luoshengming 的建站、阅读与写作笔记，按专栏和时间归档。',
+          path: '/notes/',
         })}
       />
     </section>

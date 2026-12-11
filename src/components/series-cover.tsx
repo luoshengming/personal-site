@@ -1,21 +1,17 @@
-import { ArrowUpRight, BookOpen } from "lucide-react";
-import { NoteCoverImage } from "@/components/note-cover-image";
-import type { NoteSeries } from "@/lib/content";
-import { getNoteCover } from "@/lib/note-cover";
-import { withBase } from "@/lib/url";
+import { ArrowUpRight, BookOpen } from 'lucide-react';
+import { NoteCoverImage } from '@/components/note-cover-image';
+import type { NoteSeries } from '@/lib/content';
+import { getNoteCover } from '@/lib/note-cover';
+import { withBase } from '@/lib/url';
 
 type Props = { series: NoteSeries };
 
 export function SeriesCover({ series }: Props) {
   return (
-    <a
-      className="series-cover group"
-      href={withBase(`/notes/series/${series.id}/`)}
-    >
+    <a className="series-cover group" href={withBase(`/notes/series/${series.id}/`)}>
       <div className="series-copy">
         <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-          <BookOpen className="size-4" aria-hidden="true" /> 专栏 ·{" "}
-          {series.notes.length} 篇
+          <BookOpen className="size-4" aria-hidden="true" /> 专栏 · {series.notes.length} 篇
         </span>
         <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
           {series.data.title}

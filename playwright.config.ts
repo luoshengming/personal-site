@@ -1,26 +1,24 @@
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices } from '@playwright/test';
 
 const port = 3100;
-const configuredBase = (process.env.NEXT_PUBLIC_BASE_PATH ?? "")
-  .trim()
-  .replace(/^\/+|\/+$/g, "");
-const basePath = configuredBase ? `/${configuredBase}/` : "/";
+const configuredBase = (process.env.NEXT_PUBLIC_BASE_PATH ?? '').trim().replace(/^\/+|\/+$/g, '');
+const basePath = configuredBase ? `/${configuredBase}/` : '/';
 const localUrl = `http://127.0.0.1:${port}${basePath}`;
 
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: './e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  reporter: "html",
+  reporter: 'html',
   use: {
     baseURL: localUrl,
-    trace: "on-first-retry",
+    trace: 'on-first-retry',
   },
   projects: [
     {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
     },
   ],
   webServer: {
@@ -30,8 +28,8 @@ export default defineConfig({
     timeout: 240_000,
     url: localUrl,
     env: {
-      NEXT_PUBLIC_BASE_PATH: process.env.NEXT_PUBLIC_BASE_PATH ?? "",
-      NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? "",
+      NEXT_PUBLIC_BASE_PATH: process.env.NEXT_PUBLIC_BASE_PATH ?? '',
+      NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? '',
     },
   },
 });

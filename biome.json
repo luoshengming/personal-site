@@ -7,24 +7,48 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": [
-      "**",
-      "!node_modules",
-      "!.next",
-      "!out",
-      "!dist",
-      "!build",
-      "!public/media"
-    ]
+    "includes": ["**", "!node_modules", "!.next", "!out", "!dist", "!build", "!public/media"]
   },
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
     "indentWidth": 2
   },
+  "javascript": {
+    "formatter": {
+      "lineWidth": 100,
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "double"
+    }
+  },
   "css": {
+    "formatter": {
+      "lineWidth": 100,
+      "quoteStyle": "single"
+    },
     "parser": {
       "tailwindDirectives": true
+    }
+  },
+  "json": {
+    "formatter": {
+      "lineWidth": 100
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "lineWidth": 100,
+      "quoteStyle": "single"
+    }
+  },
+  "markdown": {
+    "parser": {
+      "frontmatter": true
+    },
+    "formatter": {
+      "lineWidth": 100,
+      "proseWrap": "preserve",
+      "formatEmbeds": true
     }
   },
   "linter": {
@@ -46,13 +70,5 @@
         "organizeImports": "on"
       }
     }
-  },
-  "overrides": [
-    {
-      "includes": ["src/content/**/*.{md,mdx}"],
-      "formatter": {
-        "enabled": false
-      }
-    }
-  ]
+  }
 }
