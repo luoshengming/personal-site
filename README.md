@@ -95,6 +95,9 @@ Pages 已启用，Source 为 **GitHub Actions**。Pull Request 会触发 `.githu
 
 ## 内容与设计
 
+- 首页地图随外观切换日夜。最近更新按修订或发表时间排列，项目详情从笔记的 `project` 引用生成「项目手记」。
+- 打开 `/observatory/` 可以对照两站的封面、目录和离线阅读实现。文章页的「在另一站阅读本文」指向相同路径的公开版本。
+- 读到笔记第二个目录项后，本机会记住最近阅读的章节。可从首页续读或清除位置，两个域名分别保存。
 - 设计 token 由生成流程产出，不要手改 `src/app/tokens.generated.css`。
 - 颜色、字体、阅读版式与无 JavaScript 兜底在 `src/app/globals.css`。
 - 详细协作约定见 [AGENTS.md](./AGENTS.md)。

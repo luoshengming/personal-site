@@ -1,10 +1,19 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Clock3,
+  Layers,
+  Sprout,
+  Telescope,
+} from 'lucide-react';
+import { GardenIntro } from '@/components/garden-intro';
 import { NoteCoverImage } from '@/components/note-cover-image';
 import { ProjectCard } from '@/components/project-card';
 import { SectionHeading } from '@/components/section-heading';
 import { SpecimenPlate } from '@/components/specimen-plate';
 import { site } from '@/data/site';
-import { getPublishedNotes, getPublishedProjects } from '@/lib/content';
+import { getNoteSeries, getPublishedNotes, getPublishedProjects } from '@/lib/content';
 import { formatDate } from '@/lib/date';
 import { getNoteCover } from '@/lib/note-cover';
 import { getReadingTime } from '@/lib/reading-time';
@@ -17,41 +26,72 @@ export default function Home() {
   const notes = getPublishedNotes();
   const projects = getPublishedProjects();
   const cover = notes.find((note) => note.data.featured) ?? notes[0];
-  const recent = notes.filter((note) => note.id !== cover?.id).slice(0, 4);
+  const series = getNoteSeries(notes)[0];
+  const recent = notes
+    .filter((note) => note.id !== cover?.id)
+    .sort(
+      (a, b) =>
+        (b.data.updated ?? b.data.date).getTime() - (a.data.updated ?? a.data.date).getTime(),
+    )
+    .slice(0, 4);
 
   return (
-    <div className="journal mx-auto w-full max-w-6xl px-5 sm:px-8">
-      <section className="cover" aria-labelledby="cover-title">
-        <div className="cover-copy">
-          {cover ? (
-            <p className="cover-byline">
-              <span>{site.author.name}</span>
-              <span aria-hidden="true">·</span>
-              <time dateTime={cover.data.date.toISOString()}>{formatDate(cover.data.date)}</time>
-            </p>
-          ) : null}
-          <h1 id="cover-title">{cover?.data.title ?? '数字花园'}</h1>
-          <p className="cover-deck">{cover?.data.description ?? site.description}</p>
-          {cover ? (
-            <a
-              className="cover-link"
-              href={withBase(`/notes/${cover.id}/`)}
-              aria-label={`阅读全文：${cover.data.title}`}
-            >
-              阅读全文 <ArrowRight className="size-4" aria-hidden="true" />
-            </a>
-          ) : null}
-        </div>
-        <div className="feature-art">
-          <NoteCoverImage cover={getNoteCover(cover)} />
-        </div>
-      </section>
-
+    <div className="journal site-frame">
+      <GardenIntro notes={notes.map(({ id, data }) => ({ id, title: data.title }))} />
+      <nav className="garden-map" aria-label="花园地图">
+        <a href={withBase('/notes/')}>
+          <BookOpen aria-hidden="true" />
+          笔记
+        </a>
+        <a href={withBase(series ? `/notes/series/${series.id}/` : '/search/#topics')}>
+          <Layers aria-hidden="true" />
+          {series?.data.title ?? '主题'}
+        </a>
+        <a href={withBase('/projects/')}>
+          <Sprout aria-hidden="true" />
+          项目
+        </a>
+        <a href={withBase('/observatory/')}>
+          <Telescope aria-hidden="true" />
+          观测台
+        </a>
+      </nav>
       <div className="index-columns">
+        <section className="cover" aria-labelledby="cover-title">
+          <div className="cover-copy">
+            {cover ? (
+              <p className="cover-byline">
+                <span>精选笔记</span>
+                <span aria-hidden="true">·</span>
+                <time dateTime={cover.data.date.toISOString()}>{formatDate(cover.data.date)}</time>
+              </p>
+            ) : null}
+            <h2 id="cover-title">{cover?.data.title ?? '数字花园'}</h2>
+            <p className="cover-deck">{cover?.data.description ?? site.description}</p>
+            {cover ? (
+              <div className="cover-actions">
+                <a
+                  className="cover-link"
+                  href={withBase(`/notes/${cover.id}/`)}
+                  aria-label={`阅读全文：${cover.data.title}`}
+                >
+                  阅读全文 <ArrowRight className="size-4" aria-hidden="true" />
+                </a>
+                <span className="cover-time">
+                  <Clock3 className="size-4" aria-hidden="true" />
+                  {getReadingTime(cover.body)} 分钟阅读
+                </span>
+              </div>
+            ) : null}
+          </div>
+          <div className="feature-art">
+            <NoteCoverImage cover={getNoteCover(cover)} />
+          </div>
+        </section>
         {recent.length > 0 ? (
           <section aria-labelledby="latest-heading">
             <div className="section-line">
-              <h2 id="latest-heading">最近的笔记</h2>
+              <h2 id="latest-heading">最近更新</h2>
               <a className="text-action" href={withBase('/notes/')}>
                 全部笔记 <ArrowRight className="size-4" aria-hidden="true" />
               </a>
@@ -65,8 +105,9 @@ export default function Home() {
                     </div>
                     <div>
                       <p className="note-meta">
-                        <time dateTime={note.data.date.toISOString()}>
-                          {formatDate(note.data.date)}
+                        <time dateTime={(note.data.updated ?? note.data.date).toISOString()}>
+                          {formatDate(note.data.updated ?? note.data.date)}
+                          {note.data.updated ? ' 修订' : null}
                         </time>
                         <span aria-hidden="true">·</span>
                         {getReadingTime(note.body)} 分钟
@@ -79,23 +120,22 @@ export default function Home() {
             </ul>
           </section>
         ) : null}
-        {projects.length > 0 ? (
-          <section aria-labelledby="projects-heading">
-            <div className="section-line">
-              <h2 id="projects-heading">项目</h2>
-              <a className="text-action" href={withBase('/projects/')}>
-                全部项目 <ArrowRight className="size-4" aria-hidden="true" />
-              </a>
-            </div>
-            <div>
-              {projects.slice(0, 3).map((project) => (
-                <ProjectCard project={project} key={project.id} />
-              ))}
-            </div>
-          </section>
-        ) : null}
       </div>
-
+      {projects.length > 0 ? (
+        <section aria-labelledby="projects-heading">
+          <div className="section-line">
+            <h2 id="projects-heading">在做的项目</h2>
+            <a className="text-action" href={withBase('/projects/')}>
+              全部项目 <ArrowRight className="size-4" aria-hidden="true" />
+            </a>
+          </div>
+          <div className="project-list">
+            {projects.slice(0, 3).map((project) => (
+              <ProjectCard project={project} key={project.id} />
+            ))}
+          </div>
+        </section>
+      ) : null}
       <section id="about" className="about">
         <div className="about-copy">
           <SectionHeading title={site.about.title} />

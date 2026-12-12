@@ -71,7 +71,13 @@ test('opens a project from the home page with a distinct document title', async 
   await expect(page).not.toHaveTitle(homeTitle);
 });
 
-for (const route of ['/', '/projects/', '/notes/2026-11-20-why-another-site/']) {
+for (const route of [
+  '/',
+  '/projects/',
+  '/notes/2026-11-20-why-another-site/',
+  '/observatory/',
+  '/projects/astro-garden/',
+]) {
   test(`${route} has no automatically detectable accessibility violations`, async ({ page }) => {
     await page.goto(route);
     const results = await new AxeBuilder({ page }).analyze();

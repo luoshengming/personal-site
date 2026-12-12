@@ -51,7 +51,7 @@ export function ReaderTools({ id, title }: Props) {
   };
 
   return (
-    <div data-reader-tools data-pagefind-ignore hidden={!enhanced}>
+    <div data-reader-tools data-reading-id={id} data-pagefind-ignore hidden={!enhanced}>
       <fieldset className="tools" aria-label="阅读工具">
         <SaveNote id={id} title={title} />
         <FontPicker />

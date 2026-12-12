@@ -26,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...tags.map(({ name }) => ({
       url: absoluteUrl(`/tags/${encodeURIComponent(name)}/`),
     })),
+    { url: absoluteUrl('/observatory/') },
     { url: absoluteUrl('/subscribe/') },
   ];
 }

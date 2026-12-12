@@ -14,15 +14,13 @@ export function Toc({ headings, showTitle = false }: Props) {
           : 'max-h-[50dvh] overflow-y-auto overscroll-contain'
       }
     >
-      {showTitle ? (
-        <p className="border-b border-foreground/50 pb-3 font-serif text-lg">本文目录</p>
-      ) : null}
-      <ol className="mt-3 space-y-2.5 pointer-coarse:space-y-0">
+      {showTitle ? <p className="font-serif text-lg font-semibold">本文目录</p> : null}
+      <ol className="mt-2">
         {headings.map((heading) => (
-          <li key={heading.slug} className={heading.depth === 3 ? 'pl-4' : undefined}>
+          <li key={heading.slug} data-depth={heading.depth}>
             <a
               href={`#${heading.slug}`}
-              className="toc-link flex items-center text-sm leading-6 text-muted-foreground hover:text-primary pointer-coarse:min-h-11"
+              className="toc-link flex min-h-9 items-center text-sm leading-6 text-muted-foreground hover:text-primary pointer-coarse:min-h-11"
             >
               {heading.text}
             </a>

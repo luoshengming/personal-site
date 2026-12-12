@@ -25,11 +25,11 @@ export function NoteCard({ note, headingLevel: Heading = 'h3' }: Props) {
           {formatDate(note.data.date)}
         </time>
 
-        <Heading className="mt-1 font-serif text-xl tracking-tight transition-colors group-hover:text-primary sm:text-2xl">
+        <Heading className="mt-1 font-serif text-xl text-balance wrap-anywhere tracking-tight transition-colors group-hover:text-primary sm:text-2xl">
           {note.data.title}
         </Heading>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{note.data.description}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.68rem] text-muted-foreground">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
           <span>{readingTime} 分钟</span>
           {note.data.tags.map((tag) => (
             <span key={tag}>#{tag}</span>

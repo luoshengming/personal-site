@@ -1,9 +1,10 @@
 import { ArrowUpRight, GitBranch } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import type { ComponentType } from 'react';
+import { NoteCard } from '@/components/note-card';
 import { ReadingLayout } from '@/components/reading-layout';
 import { Badge, Button } from '@/components/ui/badge';
-import { getPublishedProjects, isDevelopment, projects } from '@/lib/content';
+import { getPublishedNotes, getPublishedProjects, isDevelopment, projects } from '@/lib/content';
 import { formatDate } from '@/lib/date';
 import { JsonLd, jsonLd, pageMetadata } from '@/lib/seo';
 import { getHeadings } from '@/lib/toc';
@@ -43,6 +44,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const { default: Content } = (await import(`@/content/projects/${project.file}`)) as {
     default: ComponentType;
   };
+  const journal = getPublishedNotes()
+    .filter((note) => note.data.project === project.id)
+    .toReversed();
   const headings = getHeadings(project.body);
   const { title, description, date, tags, status, href, repo } = project.data;
 
@@ -59,6 +63,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <Badge variant="outline">{status}</Badge>
           <time dateTime={date.toISOString()}>{formatDate(date)}</time>
         </>
+      }
+      navigation={
+        journal.length > 0 ? (
+          <section className="project-journal" aria-labelledby="journal-title" data-pagefind-ignore>
+            <h2 id="journal-title">项目手记</h2>
+            {journal.map((note) => (
+              <NoteCard key={note.id} note={note} />
+            ))}
+          </section>
+        ) : null
       }
       links={
         href || repo ? (

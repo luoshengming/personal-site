@@ -162,6 +162,9 @@ test('opens the saved list from an article and reopens its text offline', async 
   page,
 }) => {
   await page.goto(first);
+  const heading = page.getByRole('heading', { level: 1 });
+  const originalTitle = await heading.textContent();
+  if (!originalTitle) throw new Error('Missing article title');
   await expect
     .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), {
       timeout: 15000,
@@ -176,7 +179,7 @@ test('opens the saved list from an article and reopens its text offline', async 
   await expect(saved).toHaveCount(1);
   await saved.getByRole('link').click();
   await expect(page).toHaveURL(first);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('为什么给个人站再搭一套 Astro');
+  await expect(heading).toHaveText(originalTitle);
 });
 
 test.describe('font picker on a narrow touch screen', () => {

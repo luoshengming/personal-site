@@ -255,6 +255,36 @@ test('nests archive note titles under their year heading', () => {
   }
 });
 
+test('project journals follow the archive in reverse and omit empty sections', () => {
+  const archive = pages.get(notesRoot);
+  if (!archive) throw new Error('Missing notes archive');
+  const notes = attributes(archive, '[data-note-row] a[href]', 'href')
+    .map((path) => new URL(path, root).href)
+    .reverse();
+  expect(notes.length).toBeGreaterThan(0);
+  const projects = new Map<string, string[]>();
+  for (const [url, doc] of pages) {
+    if (doc.querySelector('article[data-pagefind-filter="kind:project"]')) projects.set(url, []);
+  }
+  expect(projects.size).toBeGreaterThan(0);
+  for (const note of notes) {
+    const doc = pages.get(note);
+    if (!doc) throw new Error(`Missing note ${note}`);
+    for (const path of attributes(doc, 'a[data-related-project]', 'href')) {
+      projects.get(new URL(path, root).href)?.push(note);
+    }
+  }
+  for (const [project, expected] of projects) {
+    const doc = pages.get(project);
+    if (!doc) throw new Error(`Missing project ${project}`);
+    expect(Boolean(doc.querySelector('.project-journal')), project).toBe(expected.length > 0);
+    const actual = attributes(doc, '.project-journal a[href]', 'href').map(
+      (path) => new URL(path, root).href,
+    );
+    expect(actual, project).toEqual(expected);
+  }
+});
+
 test('publishes article structured data with an author-backed publisher', () => {
   let articles = 0;
   for (const [url, doc] of pages) {

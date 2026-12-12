@@ -13,6 +13,7 @@ export const site = {
   nav: [
     { label: '笔记', href: '/notes/' },
     { label: '项目', href: '/projects/' },
+    { label: '观测台', href: '/observatory/' },
     { label: '关于', href: '/#about' },
   ],
   about: {

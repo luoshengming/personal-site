@@ -1,6 +1,6 @@
 'use client';
 
-import { Leaf, Menu, Search, X } from 'lucide-react';
+import { BookOpen, Check, Folder, Leaf, Menu, Search, Telescope, UserRound, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -46,6 +46,12 @@ export function SiteHeader() {
     };
 
     const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
+    const shortcut = document.querySelector('.site-search kbd');
+    if (shortcut && /Mac|iPhone|iPad/.test(navigator.userAgent)) shortcut.textContent = '⌘ K';
+    const dismissOutside = (event: Event) => {
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target))
+        menu.open = false;
+    };
     const onClick = (event: Event) => {
       if (event.target instanceof Element && event.target.closest('a')) {
         if (menu) menu.open = false;
@@ -59,15 +65,25 @@ export function SiteHeader() {
     };
 
     document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('focusin', dismissOutside);
     menu?.addEventListener('click', onClick);
     menu?.addEventListener('keydown', onMenuKeyDown);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('focusin', dismissOutside);
       menu?.removeEventListener('click', onClick);
       menu?.removeEventListener('keydown', onMenuKeyDown);
     };
   }, []);
 
+  const icons = {
+    '/notes/': BookOpen,
+    '/projects/': Folder,
+    '/observatory/': Telescope,
+    '/#about': UserRound,
+  };
   const links = site.nav.map((item) => {
     const url = withBase(item.href);
     const current =
@@ -76,11 +92,11 @@ export function SiteHeader() {
         : path.startsWith(item.href)
           ? ('location' as const)
           : undefined;
-    return { ...item, url, current };
+    return { ...item, icon: icons[item.href], url, current };
   });
 
   return (
-    <header className="masthead sticky top-0 z-50" data-pagefind-ignore>
+    <header className="site-bar glass-chrome" data-pagefind-ignore>
       <div className="site-frame site-toolbar">
         <a
           href={withBase('/')}
@@ -102,15 +118,15 @@ export function SiteHeader() {
         </nav>
         <div className="site-tools">
           <a
-            className="search-link"
+            className="site-search"
             href={withBase('/search/')}
-            aria-label="搜索"
             aria-current={path === '/search/' ? 'page' : undefined}
             aria-keyshortcuts="Meta+K Control+K"
             title="搜索（⌘K / Ctrl+K）"
           >
-            <Search className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline">搜索</span>
+            <Search className="size-[18px]" aria-hidden="true" />
+            <span className="sr-only min-[58rem]:not-sr-only">搜索</span>
+            <kbd>Ctrl K</kbd>
           </a>
           <ThemeToggle />
           <details className="group relative md:hidden" data-mobile-nav>
@@ -120,18 +136,12 @@ export function SiteHeader() {
               <Menu aria-hidden="true" className="size-5 group-open:hidden" />
               <X aria-hidden="true" className="hidden size-5 group-open:block" />
             </summary>
-            <nav
-              aria-label="移动端导航"
-              className="absolute right-0 top-full grid w-44 rounded-xl border border-border bg-card p-2 shadow-lg"
-            >
+            <nav aria-label="移动端导航" className="site-popup">
               {links.map((item) => (
-                <a
-                  className="min-h-11 rounded-lg px-4 py-3 text-sm hover:bg-muted"
-                  href={item.url}
-                  key={item.label}
-                  aria-current={item.current}
-                >
+                <a href={item.url} key={item.label} aria-current={item.current}>
+                  <item.icon className="size-[18px]" aria-hidden="true" />
                   {item.label}
+                  {item.current && <Check className="ml-auto size-4" aria-hidden="true" />}
                 </a>
               ))}
             </nav>

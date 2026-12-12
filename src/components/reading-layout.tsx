@@ -1,9 +1,10 @@
-import { ChevronDown } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NoteCoverImage } from '@/components/note-cover-image';
 import { Toc } from '@/components/toc';
 import { TocTracker } from '@/components/toc-tracker';
 import { Tag } from '@/components/ui/tag';
+import { site } from '@/data/site';
 import { formatDate } from '@/lib/date';
 import type { NoteCover } from '@/lib/note-cover';
 import type { TocHeading } from '@/lib/toc';
@@ -12,6 +13,7 @@ import { cn } from '@/lib/utils';
 
 type Props = {
   section: 'notes' | 'projects';
+  noteId?: string;
   title: string;
   description: string;
   date: Date;
@@ -28,6 +30,7 @@ type Props = {
 
 export function ReadingLayout({
   section,
+  noteId,
   title,
   description,
   date,
@@ -49,18 +52,26 @@ export function ReadingLayout({
   return (
     <>
       <article
-        className={cn(
-          'mx-auto w-full max-w-6xl px-5 pb-4 pt-9 sm:px-8 sm:pt-12',
-          hasToc && 'with-rail',
-        )}
+        className={cn('site-frame pb-4 pt-3 sm:pt-7', hasToc && 'with-rail')}
         data-pagefind-body
         data-pagefind-filter={`kind:${kind}`}
         data-pagefind-meta={`kind:${kind}`}
       >
         <div className={!cover ? 'reading-frame' : undefined}>
-          <a className="text-action" href={withBase(`/${section}/`)} data-pagefind-ignore>
-            <span aria-hidden="true">←</span> {isNote ? '所有笔记' : '所有项目'}
-          </a>
+          <div className="flex flex-wrap items-center justify-between gap-x-3" data-pagefind-ignore>
+            <a className="text-action" href={withBase(`/${section}/`)}>
+              <ArrowLeft className="size-4" aria-hidden="true" /> {isNote ? '所有笔记' : '所有项目'}
+            </a>
+            {noteId && (
+              <a
+                className="text-action"
+                href={`${site.author.site}/notes/${noteId}/`}
+                rel="external"
+              >
+                在另一站阅读本文 <ArrowUpRight className="size-4" aria-hidden="true" />
+              </a>
+            )}
+          </div>
           <header
             data-pagefind-meta={`date:${formatDate(date)}`}
             className={cn('reader-head', cover && 'with-art')}
@@ -72,7 +83,7 @@ export function ReadingLayout({
                 {description}
               </p>
               <div
-                className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground"
+                className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 sm:mt-6 text-sm text-muted-foreground"
                 data-pagefind-ignore
               >
                 {meta}
@@ -97,12 +108,12 @@ export function ReadingLayout({
           {tools}
           {hasToc ? (
             <details
-              className="mobile-toc mt-6 border-y border-border lg:hidden"
+              className="mobile-toc mt-3 border-y border-border lg:hidden"
               data-pagefind-ignore
             >
               <summary className="flex min-h-11 cursor-pointer items-center justify-between text-sm text-primary">
                 本文目录 <span className="current-heading" data-current-heading />
-                <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
+                <ChevronDown aria-hidden="true" className="toc-chevron size-4 shrink-0" />
               </summary>
               <Toc headings={tocHeadings} />
             </details>

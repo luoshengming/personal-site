@@ -1,0 +1,53 @@
+[
+  {
+    "label": "封面图片",
+    "question": "一幅木刻，怎么装进大小不同的屏幕？",
+    "intro": "手机列表只需要一张小图，宽屏文章需要更多细节。两站都让浏览器按显示尺寸和屏幕密度选择图片。",
+    "astro": {
+      "name": "NoteCoverImage.astro",
+      "path": "src/components/NoteCoverImage.astro",
+      "title": "在组件里声明尺寸",
+      "text": "把原图和需要的宽度交给 Astro 的 Image 组件。构建时生成 WebP 和候选地址，缩略图延迟加载，文章封面优先加载。"
+    },
+    "next": {
+      "name": "note-cover-image.tsx",
+      "path": "src/components/note-cover-image.tsx",
+      "title": "先备好每一种尺寸",
+      "text": "静态导出前批量生成图片。组件用这些文件的宽度和地址拼出 srcSet，把选择权交给浏览器。"
+    }
+  },
+  {
+    "label": "章节目录",
+    "question": "滚动长文时，目录怎么知道你读到了哪？",
+    "intro": "打开一篇长文，试着从目录跳到小节再向下滚动。高亮会跟着正文移动，链接仍指向你主动选择的章节。",
+    "astro": {
+      "name": "Toc.astro",
+      "path": "src/components/Toc.astro",
+      "title": "从文章提取标题",
+      "text": "渲染 Markdown 时就能拿到标题列表。目录直接指向文中的锚点，一小段脚本负责跟踪当前章节。"
+    },
+    "next": {
+      "name": "toc-tracker.tsx",
+      "path": "src/components/toc-tracker.tsx",
+      "title": "把跟踪逻辑单独挂载",
+      "text": "构建时解析标题，静态页面里已经有目录。客户端组件监听滚动和正文尺寸变化，离开页面时移除监听。"
+    }
+  },
+  {
+    "label": "离线阅读",
+    "question": "断开网络，读过的文章为什么还能打开？",
+    "intro": "联网打开一篇文章，等页面加载完成后断网刷新。两站都会在浏览器里缓存页面，封面按访问需要保存。",
+    "astro": {
+      "name": "astro.config.mjs",
+      "path": "astro.config.mjs",
+      "title": "在构建配置里声明缓存",
+      "text": "PWA 集成收集静态页面、样式、字体和搜索索引。笔记插画单独按需缓存，避免一次下载整座图库。"
+    },
+    "next": {
+      "name": "sw-src.js",
+      "path": "scripts/sw-src.js",
+      "title": "在导出后注入文件清单",
+      "text": "构建脚本收集导出的静态文件，交给自定义 Service Worker。目录地址和末尾斜杠的差别由导航规则处理。"
+    }
+  }
+]

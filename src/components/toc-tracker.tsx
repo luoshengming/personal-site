@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { rememberPosition } from '@/lib/reading-list';
 
 export function TocTracker() {
   useEffect(() => {
@@ -46,6 +47,7 @@ export function TocTracker() {
     // Native fragment navigation can focus the heading without adding tab stops.
     for (const heading of headings) heading.tabIndex = -1;
 
+    const noteId = document.querySelector<HTMLElement>('[data-reading-id]')?.dataset.readingId;
     let current = '';
     let frame = 0;
 
@@ -71,7 +73,10 @@ export function TocTracker() {
       for (const link of links.get(current) ?? []) link.removeAttribute('aria-current');
       const activeLinks = links.get(active.id) ?? [];
       for (const link of activeLinks) link.setAttribute('aria-current', 'location');
-      if (label) label.textContent = activeLinks[0]?.textContent?.trim() ?? '';
+      const section = activeLinks[0]?.textContent?.trim() ?? '';
+      if (label) label.textContent = section;
+      // An article opened at its title must not displace an unfinished read.
+      if (noteId && active !== first && section) rememberPosition(noteId, active.id, section);
       current = active.id;
     }
 

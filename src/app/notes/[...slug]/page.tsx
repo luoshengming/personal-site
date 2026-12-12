@@ -71,6 +71,7 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
   return (
     <ReadingLayout
       section="notes"
+      noteId={note.id}
       title={note.data.title}
       description={note.data.description}
       date={note.data.date}
@@ -99,7 +100,11 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
               className="mt-8 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground"
             >
               相关项目{' '}
-              <a className="text-action" href={withBase(`/projects/${project.id}/`)}>
+              <a
+                className="text-action"
+                data-related-project
+                href={withBase(`/projects/${project.id}/`)}
+              >
                 {project.data.title} <ArrowRight className="size-4" aria-hidden="true" />
               </a>
             </p>

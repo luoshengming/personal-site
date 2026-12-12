@@ -7,7 +7,7 @@ type Props = { project: Project; heading?: 'h2' | 'h3' };
 export function ProjectCard({ project, heading: Heading = 'h3' }: Props) {
   return (
     <a className="project-entry" href={withBase(`/projects/${project.id}/`)}>
-      <div className="flex items-baseline gap-2">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
         <Heading className="font-serif text-xl font-semibold">{project.data.title}</Heading>
         <span className="project-status">{project.data.status}</span>
       </div>
