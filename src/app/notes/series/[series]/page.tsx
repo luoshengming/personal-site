@@ -31,7 +31,9 @@ export async function generateMetadata({ params }: { params: Promise<{ series: s
   });
 }
 
-export default async function SeriesPage({ params }: { params: Promise<{ series: string }> }) {
+export default async function SeriesPage({
+  params,
+}: Readonly<{ params: Promise<{ series: string }> }>) {
   const { series } = await params;
   const group = getNoteSeries(getPublishedNotes()).find((entry) => entry.id === series);
   if (!group) return null;

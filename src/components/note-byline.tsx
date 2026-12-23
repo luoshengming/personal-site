@@ -5,7 +5,7 @@ import { withBase } from '@/lib/url';
 
 type Props = { date: Date; updated?: Date; minutes: number };
 
-export function NoteByline({ date, updated, minutes }: Props) {
+export function NoteByline({ date, updated, minutes }: Readonly<Props>) {
   return (
     <>
       <a href={withBase('/#about')} rel="author" className="text-action">

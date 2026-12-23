@@ -67,7 +67,7 @@ export function TocTracker() {
         active =
           target && links.has(target.id) && target.getBoundingClientRect().top >= line - 4
             ? target
-            : headings[headings.length - 1];
+            : (headings.at(-1) ?? first);
       }
       if (active.id === current) return;
       for (const link of links.get(current) ?? []) link.removeAttribute('aria-current');

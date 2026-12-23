@@ -1,10 +1,15 @@
 import { site } from '@/data/site';
 
-export const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? '').trim().replace(/\/+$/, '');
+function withoutTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end--;
+  return value.slice(0, end);
+}
 
-export const siteOrigin = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || site.url).replace(
-  /\/+$/,
-  '',
+export const basePath = withoutTrailingSlashes((process.env.NEXT_PUBLIC_BASE_PATH ?? '').trim());
+
+export const siteOrigin = withoutTrailingSlashes(
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || site.url,
 );
 
 export function withBase(path: string): string {

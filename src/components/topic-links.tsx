@@ -3,7 +3,7 @@ import { topicDirectory, topicUrl, withBase } from '@/lib/url';
 
 type Props = { label: string; topics: string[] };
 
-export function TopicLinks({ label, topics }: Props) {
+export function TopicLinks({ label, topics }: Readonly<Props>) {
   const names = [...new Set(topics)].slice(0, 4);
   if (names.length === 0) return null;
   return (

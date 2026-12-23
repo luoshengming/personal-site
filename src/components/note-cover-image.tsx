@@ -24,7 +24,7 @@ export function NoteCoverImage({
   fetchPriority,
   className,
   pagefindMeta = false,
-}: Props) {
+}: Readonly<Props>) {
   const srcSet = coverVariantWidths(cover.name)
     .map((width) => `${withBase(coverVariant(cover.name, width))} ${width}w`)
     .join(', ');

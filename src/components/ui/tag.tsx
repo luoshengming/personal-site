@@ -7,7 +7,7 @@ type Props = {
   className?: string;
 };
 
-export function Tag({ tag, count, className }: Props) {
+export function Tag({ tag, count, className }: Readonly<Props>) {
   return (
     <a
       href={topicUrl(tag)}

@@ -2,7 +2,7 @@ import type { TocHeading } from '@/lib/toc';
 
 type Props = { headings: TocHeading[]; showTitle?: boolean };
 
-export function Toc({ headings, showTitle = false }: Props) {
+export function Toc({ headings, showTitle = false }: Readonly<Props>) {
   return (
     <nav
       aria-label="目录"

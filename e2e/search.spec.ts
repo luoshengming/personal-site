@@ -55,7 +55,7 @@ test('filters notes, projects and series with shareable URLs', async ({ page }) 
   await page.goto('/search/?q=Astro&scope=project');
   const results = page.getByRole('list', { name: '匹配内容' });
   await expect(page.getByRole('radio', { name: '项目' })).toBeChecked();
-  await expect(results.getByRole('link', { name: '数字花园', exact: true })).toBeVisible();
+  await expect(results.getByRole('link', { name: '数字花园 .cn', exact: true })).toBeVisible();
   await expect(results.locator('a[href*="/notes/"]')).toHaveCount(0);
   await page.getByRole('radio', { name: '专栏' }).check();
   await expect(results.getByRole('link', { name: '建站手记', exact: true })).toBeVisible();

@@ -1,30 +1,13 @@
 /* Generated design tokens — do not edit by hand. */
 
 /*
- * Shared design tokens — the single source for values that must stay
- * identical across all three sites. Site palettes live in themes/<site>.css.
+ * luoshengming.com — 浅色暖纸页 / 深绿主色 / 金色 accent。
+ * Only palette and per-site values belong here; shared values go in tokens.css.
  */
 :root {
   --radius: 0.75rem;
   --site-gutter: min(1.25rem, 6.25vw);
   --site-toolbar-height: 3.5rem;
-}
-@media (min-width: 40rem) {
-  :root {
-    --site-gutter: 2rem;
-  }
-}
-@media (min-width: 48rem) {
-  :root {
-    --site-toolbar-height: 4rem;
-  }
-}
-
-/*
- * luoshengming.com — 浅色暖纸页 / 深绿主色 / 金色 accent。
- * Only palette and per-site values belong here; shared values go in tokens.css.
- */
-:root {
   color-scheme: light;
   --chrome: color-mix(in srgb, var(--background) 84%, transparent);
   --selected: color-mix(in oklab, var(--primary) 10%, var(--background));
@@ -62,6 +45,22 @@
   --primary-foreground: oklch(0.16 0.02 150);
   --accent: oklch(0.8 0.11 78);
   --ring: oklch(0.82 0.13 150);
+}
+
+/*
+ * Shared design tokens — the single source for values that must stay
+ * identical across all three sites. Site palettes live in themes/<site>.css.
+ */
+
+@media (min-width: 40rem) {
+  :root {
+    --site-gutter: 2rem;
+  }
+}
+@media (min-width: 48rem) {
+  :root {
+    --site-toolbar-height: 4rem;
+  }
 }
 
 /* Shared chrome for the independently exported sites. */

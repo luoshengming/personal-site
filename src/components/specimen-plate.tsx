@@ -29,6 +29,8 @@ export function SpecimenPlate() {
 
   useEffect(() => {
     setEnhanced(true);
+    // Native light dismiss + Escape; set imperatively for the newer dialog attribute.
+    viewer.current?.setAttribute('closedby', 'any');
   }, []);
 
   const openPlate = (figure: HTMLElement | null) => {
@@ -96,12 +98,6 @@ export function SpecimenPlate() {
         aria-labelledby="plate-caption"
         className={zoom ? 'original-size' : undefined}
         ref={viewer}
-        onClick={(event) => {
-          if (event.target === viewer.current) viewer.current?.close();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') viewer.current?.close();
-        }}
       >
         <div className="viewer-toolbar">
           <h2 id="plate-caption" className="font-serif text-xl">

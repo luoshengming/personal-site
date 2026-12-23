@@ -9,8 +9,8 @@ describe('coverNameFromSource', () => {
   });
 
   it('rejects typos and unknown covers', () => {
-    expect(coverNameFromSource('../../assets/covers/mountain-vally.webp')).toBe(undefined);
-    expect(coverNameFromSource('../../assets/covers/unknown.webp')).toBe(undefined);
+    expect(coverNameFromSource('../../assets/covers/mountain-vally.webp')).toBeUndefined();
+    expect(coverNameFromSource('../../assets/covers/unknown.webp')).toBeUndefined();
   });
 });
 

@@ -4,6 +4,6 @@ import { feedResponse, noteFeed } from '@/lib/feed';
 
 export const dynamic = 'force-static';
 
-export async function GET() {
+export function GET() {
   return feedResponse(noteFeed(getPublishedNotes(), site.title, site.description, '/'));
 }

@@ -1,5 +1,5 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
@@ -8,7 +8,7 @@ const port = portArg === -1 ? 3100 : Number(process.argv[portArg + 1]);
 const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? '').trim().replace(/\/+$/, '');
 const root = resolve('out');
 
-const types = new Map([
+const types = new Map<string, string>([
   ['.html', 'text/html; charset=utf-8'],
   ['.js', 'text/javascript; charset=utf-8'],
   ['.mjs', 'text/javascript; charset=utf-8'],
@@ -30,7 +30,11 @@ const types = new Map([
   ['.pf_fragment', 'application/octet-stream'],
 ]);
 
-function resolveFile(pathname) {
+function contentTypeOf(file: string): string {
+  return types.get(extname(file)) ?? 'application/octet-stream';
+}
+
+function resolveFile(pathname: string): string | null {
   let relative = pathname;
   if (basePath) {
     if (relative === basePath) relative = '/';
@@ -52,10 +56,8 @@ function resolveFile(pathname) {
   return existsSync(file) ? file : null;
 }
 
-async function sendFile(response, file) {
-  response.writeHead(200, {
-    'Content-Type': types.get(extname(file)) ?? 'application/octet-stream',
-  });
+async function sendFile(response: ServerResponse, file: string): Promise<void> {
+  response.writeHead(200, { 'Content-Type': contentTypeOf(file) });
   try {
     await pipeline(createReadStream(file), response);
   } catch {
@@ -63,8 +65,8 @@ async function sendFile(response, file) {
   }
 }
 
-async function handle(request, response) {
-  let url;
+async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
+  let url: URL;
   try {
     url = new URL(request.url ?? '/', 'http://localhost');
   } catch {
@@ -72,7 +74,7 @@ async function handle(request, response) {
     response.end('Bad Request');
     return;
   }
-  let pathname;
+  let pathname: string;
   try {
     pathname = decodeURIComponent(url.pathname);
   } catch {
@@ -81,9 +83,7 @@ async function handle(request, response) {
   const file = resolveFile(pathname);
   if (file) {
     if (request.method === 'HEAD') {
-      response.writeHead(200, {
-        'Content-Type': types.get(extname(file)) ?? 'application/octet-stream',
-      });
+      response.writeHead(200, { 'Content-Type': contentTypeOf(file) });
       response.end();
       return;
     }
@@ -109,6 +109,6 @@ const server = createServer((request, response) => {
 
 server.listen(port, '127.0.0.1', () => {
   const address = server.address();
-  const actualPort = address && typeof address === 'object' ? address.port : port;
+  const actualPort = address !== null && typeof address === 'object' ? address.port : port;
   console.log(`serving out/ at http://127.0.0.1:${actualPort}${basePath || ''}/`);
 });

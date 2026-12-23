@@ -4,7 +4,7 @@ type Props = {
   as?: 'h1' | 'h2';
 };
 
-export function SectionHeading({ title, description, as: Heading = 'h2' }: Props) {
+export function SectionHeading({ title, description, as: Heading = 'h2' }: Readonly<Props>) {
   return (
     <div>
       <Heading

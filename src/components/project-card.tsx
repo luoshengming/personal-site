@@ -4,7 +4,7 @@ import { withBase } from '@/lib/url';
 
 type Props = { project: Project; heading?: 'h2' | 'h3' };
 
-export function ProjectCard({ project, heading: Heading = 'h3' }: Props) {
+export function ProjectCard({ project, heading: Heading = 'h3' }: Readonly<Props>) {
   return (
     <a className="project-entry" href={withBase(`/projects/${project.id}/`)}>
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">

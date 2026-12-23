@@ -58,10 +58,11 @@ src/
   lib/content.ts           # 内容读取、草稿过滤、排序与专栏
   lib/seo.tsx              # 每页 Metadata 与 JSON-LD
   lib/url.ts               # base path、canonical 与绝对地址
-  mdx-components.tsx       # MDX 全局组件（宽代码块键盘滚动）
+  lib/rehype-tabbable-pre.mjs # MDX 编译期给代码块写入 tabIndex（宽代码块键盘滚动）
+  mdx-components.tsx       # MDX 全局组件扩展（当前无覆盖）
 public/.nojekyll           # 关闭 GitHub Pages 的 Jekyll 处理
 public/CNAME               # 自定义域名 luoshengming.com
-scripts/                   # 图片变体、Service Worker、静态预览
+toolkit/                   # 图片变体、Service Worker、静态预览（Node 直接运行 TS）
 e2e/                       # Playwright + axe
 ```
 

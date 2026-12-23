@@ -10,6 +10,8 @@ import {
   getPublishedNotes,
   getPublishedProjects,
   isDevelopment,
+  type Note,
+  type NoteSeries,
   notes,
 } from '@/lib/content';
 import { getNoteCover } from '@/lib/note-cover';
@@ -49,7 +51,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-export default async function NotePage({ params }: { params: Promise<{ slug: string[] }> }) {
+function adjacentNotes(note: Note, published: Note[], group: NoteSeries | undefined) {
+  const chapter = group?.notes.findIndex((entry) => entry.id === note.id) ?? -1;
+  const archiveIndex = published.findIndex((entry) => entry.id === note.id);
+  return {
+    newer: group ? group.notes[chapter + 1] : published[archiveIndex - 1],
+    older: group ? group.notes[chapter - 1] : published[archiveIndex + 1],
+  };
+}
+
+export default async function NotePage({
+  params,
+}: Readonly<{ params: Promise<{ slug: string[] }> }>) {
   const { slug } = await params;
   const note = findNote(slug);
   if (!note || (note.data.draft && !isDevelopment)) notFound();
@@ -58,9 +71,7 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
   const groups = getNoteSeries(published);
   const group = groups.find((entry) => entry.id === note.data.series);
   const chapter = group?.notes.findIndex((entry) => entry.id === note.id) ?? -1;
-  const archiveIndex = published.findIndex((entry) => entry.id === note.id);
-  const newer = group ? group.notes[chapter + 1] : published[archiveIndex - 1];
-  const older = group ? group.notes[chapter - 1] : published[archiveIndex + 1];
+  const { newer, older } = adjacentNotes(note, published, group);
   const project = getPublishedProjects().find((entry) => entry.id === note.data.project);
   const headings = getHeadings(note.body);
   const minutes = getReadingTime(note.body);

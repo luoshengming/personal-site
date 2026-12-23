@@ -11,7 +11,7 @@ type Props = {
   absolute: string;
 };
 
-export function SubscribeFeed({ title, description, path, absolute }: Props) {
+export function SubscribeFeed({ title, description, path, absolute }: Readonly<Props>) {
   const [enhanced, setEnhanced] = useState(false);
   const [message, setMessage] = useState('');
   const field = useRef<HTMLInputElement>(null);
@@ -56,9 +56,11 @@ export function SubscribeFeed({ title, description, path, absolute }: Props) {
           <Copy className="mr-1 inline size-4" aria-hidden="true" /> 复制地址
         </button>
       </div>
-      <p role="status" className={message ? 'mt-2 text-sm text-primary' : 'text-sm text-primary'}>
+      <output
+        className={message ? 'mt-2 block text-sm text-primary' : 'block text-sm text-primary'}
+      >
         {message}
-      </p>
+      </output>
     </section>
   );
 }

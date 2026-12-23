@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 
-const script = resolve('scripts/serve-out.mjs');
+const script = resolve('toolkit/serve-out.ts');
 const children: ChildProcess[] = [];
 const directories: string[] = [];
 

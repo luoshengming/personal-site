@@ -44,11 +44,14 @@ export function pageMetadata({
   }
   feeds.push({ url: '/rss.xml', title: `${site.name} · RSS` });
 
+  let canonicalTarget = canonical;
+  if (!canonicalTarget && !noindex) canonicalTarget = path;
+
   return {
     title: pageTitle,
     description,
     alternates: {
-      ...(canonical ? { canonical } : noindex ? {} : { canonical: path }),
+      ...(canonicalTarget ? { canonical: canonicalTarget } : {}),
       types: {
         'application/rss+xml': feeds,
       },
@@ -146,9 +149,9 @@ export function jsonLd({
         }
       : {}),
   };
-  return JSON.stringify(data).replace(/</g, '\\u003c');
+  return JSON.stringify(data).replace(/</g, String.raw`\u003c`);
 }
 
-export function JsonLd({ data }: { data: string }) {
+export function JsonLd({ data }: Readonly<{ data: string }>) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: data }} />;
 }

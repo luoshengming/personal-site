@@ -6,7 +6,7 @@ import { withBase } from '@/lib/url';
 
 type Props = { series: NoteSeries };
 
-export function SeriesCover({ series }: Props) {
+export function SeriesCover({ series }: Readonly<Props>) {
   return (
     <a className="series-cover group" href={withBase(`/notes/series/${series.id}/`)}>
       <div className="series-copy">

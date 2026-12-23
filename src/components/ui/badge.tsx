@@ -7,7 +7,7 @@ type Props = {
   className?: string;
 };
 
-export function Badge({ children, variant = 'default', className }: Props) {
+export function Badge({ children, variant = 'default', className }: Readonly<Props>) {
   return (
     <span
       className={cn(
@@ -37,7 +37,7 @@ export function Button({
   variant = 'primary',
   external = false,
   className,
-}: ButtonProps) {
+}: Readonly<ButtonProps>) {
   return (
     <a
       href={href}

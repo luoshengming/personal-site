@@ -36,7 +36,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-export default async function ProjectPage({ params }: { params: Promise<{ slug: string[] }> }) {
+export default async function ProjectPage({
+  params,
+}: Readonly<{ params: Promise<{ slug: string[] }> }>) {
   const { slug } = await params;
   const project = findProject(slug);
   if (!project || (project.data.draft && !isDevelopment)) notFound();

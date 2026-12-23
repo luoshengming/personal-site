@@ -45,7 +45,7 @@
     },
     "next": {
       "name": "sw-src.js",
-      "path": "scripts/sw-src.js",
+      "path": "toolkit/sw-src.js",
       "title": "在导出后注入文件清单",
       "text": "构建脚本收集导出的静态文件，交给自定义 Service Worker。目录地址和末尾斜杠的差别由导航规则处理。"
     }

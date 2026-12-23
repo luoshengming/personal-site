@@ -99,6 +99,17 @@ function markedText(excerpt: string): ReactNode[] {
   return copy(template.content);
 }
 
+function updateUrl(term: string, scopeValue: string) {
+  const url = new URL(window.location.href);
+  if (term) url.searchParams.set('q', term);
+  else url.searchParams.delete('q');
+  if (term && scopeValue !== 'all') url.searchParams.set('scope', scopeValue);
+  else url.searchParams.delete('scope');
+  if (url.href !== window.location.href) {
+    window.history.replaceState(window.history.state, '', url);
+  }
+}
+
 export function SearchClient({
   notes,
   topics,
@@ -106,7 +117,7 @@ export function SearchClient({
   totalNotes,
   totalProjects,
   totalSeries,
-}: Props) {
+}: Readonly<Props>) {
   const [enhanced, setEnhanced] = useState(false);
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState('all');
@@ -149,7 +160,7 @@ export function SearchClient({
     const initialScope = kinds.find((kind) => kind.value === params.get('scope'))?.value ?? 'all';
     setQuery(initialQuery);
     setScope(initialScope);
-    if (initialQuery) void schedule(initialQuery, initialScope, 0);
+    if (initialQuery) schedule(initialQuery, initialScope, 0);
     focusOnReady.current = window.location.hash === '#garden-query';
 
     const onPopState = () => {
@@ -158,7 +169,7 @@ export function SearchClient({
       const nextScope = kinds.find((kind) => kind.value === next.get('scope'))?.value ?? 'all';
       setQuery(nextQuery);
       setScope(nextScope);
-      void schedule(nextQuery, nextScope, 0);
+      schedule(nextQuery, nextScope, 0);
     };
     window.addEventListener('popstate', onPopState);
     return () => {
@@ -195,17 +206,6 @@ export function SearchClient({
     const value = term.trim();
     if (!value) return;
     saveHistory([value, ...recentTerms.filter((entry) => entry !== value)].slice(0, 5));
-  }
-
-  function updateUrl(term: string, scopeValue: string) {
-    const url = new URL(window.location.href);
-    if (term) url.searchParams.set('q', term);
-    else url.searchParams.delete('q');
-    if (term && scopeValue !== 'all') url.searchParams.set('scope', scopeValue);
-    else url.searchParams.delete('scope');
-    if (url.href !== window.location.href) {
-      window.history.replaceState(window.history.state, '', url);
-    }
   }
 
   async function run(id: number, term: string, scopeValue: string) {
@@ -260,13 +260,13 @@ export function SearchClient({
 
   function selectScope(next: string) {
     setScope(next);
-    void schedule(query, next, 0);
+    schedule(query, next, 0);
   }
 
   function clearQuery() {
     setQuery('');
     input.current?.focus();
-    void schedule('', scope, 0);
+    schedule('', scope, 0);
   }
 
   const showResults = Boolean(query);
@@ -305,7 +305,7 @@ export function SearchClient({
             onSubmit={(event) => {
               event.preventDefault();
               rememberQuery(query);
-              void schedule(query, scope, 0);
+              schedule(query, scope, 0);
             }}
           >
             <Search aria-hidden="true" className="size-5 shrink-0" />
@@ -323,7 +323,7 @@ export function SearchClient({
               onChange={(event) => {
                 const value = event.target.value;
                 setQuery(value);
-                if (!composing.current) void schedule(value, scope, 140);
+                if (!composing.current) schedule(value, scope, 140);
               }}
               onCompositionStart={() => {
                 composing.current = true;
@@ -334,7 +334,7 @@ export function SearchClient({
                 composing.current = false;
                 const value = event.currentTarget.value;
                 setQuery(value);
-                void schedule(value, scope, 140);
+                schedule(value, scope, 140);
               }}
               onKeyDown={(event) => {
                 if (event.key === 'Escape' && !event.nativeEvent.isComposing && query) {
@@ -483,7 +483,7 @@ export function SearchClient({
               onClick={() => {
                 setQuery(term);
                 input.current?.focus();
-                void schedule(term, scope, 0);
+                schedule(term, scope, 0);
               }}
             >
               {term}

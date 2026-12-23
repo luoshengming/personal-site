@@ -62,18 +62,26 @@ test("uses the selected note's cover on its page and sharing card", async ({ pag
   );
 });
 
-test('opens a project from the home page with a distinct document title', async ({ page }) => {
+test('lists com, cn and lab projects and opens one from the home page', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const projects = page.locator('.project-list .project-entry');
+  await expect(projects.getByRole('heading', { level: 3 })).toHaveText([
+    '数字花园 .com',
+    '数字花园 .cn',
+    'Luo Lab',
+  ]);
   const homeTitle = await page.title();
-  await page.locator('a[href="/projects/astro-garden/"]').click();
-  await expect(page.getByRole('heading', { level: 1, name: '数字花园' })).toBeVisible();
+  await projects.first().click();
+  await expect(page.getByRole('heading', { level: 1, name: '数字花园 .com' })).toBeVisible();
   await expect(page).not.toHaveTitle(homeTitle);
 });
 
 for (const route of [
   '/',
   '/projects/',
+  '/projects/personal-site/',
+  '/projects/lab/',
   '/notes/2026-11-20-why-another-site/',
   '/observatory/',
   '/projects/astro-garden/',
@@ -107,6 +115,10 @@ test('switches and inspects botanical plates using the keyboard', async ({ page 
   await page.keyboard.press('Escape');
   await expect(viewer).toBeHidden();
   await expect(open).toBeFocused();
+  await open.click();
+  await expect(viewer).toBeVisible();
+  await page.mouse.click(4, 4);
+  await expect(viewer).toBeHidden();
 });
 
 test.describe('mobile reading without JavaScript', () => {

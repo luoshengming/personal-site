@@ -12,7 +12,7 @@ type Props = {
   notes: Note[];
 };
 
-export function NotesArchive({ notes }: Props) {
+export function NotesArchive({ notes }: Readonly<Props>) {
   const [enhanced, setEnhanced] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
@@ -97,9 +97,9 @@ export function NotesArchive({ notes }: Props) {
           </button>
         </fieldset>
       </div>
-      <p className="sr-only" role="status">
+      <output className="sr-only">
         {savedOnly ? `稍后读，共 ${visibleCount} 篇` : `全部笔记，共 ${notes.length} 篇`}
-      </p>
+      </output>
       <div hidden={!empty} className="border-b border-border py-12">
         <h3 className="font-serif text-2xl">还没有收藏的笔记</h3>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">

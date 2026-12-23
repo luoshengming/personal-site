@@ -8,7 +8,7 @@ import { withBase } from '@/lib/url';
 
 type Props = { id: string; title: string };
 
-export function ReaderTools({ id, title }: Props) {
+export function ReaderTools({ id, title }: Readonly<Props>) {
   const [enhanced, setEnhanced] = useState(false);
   const [message, setMessage] = useState('');
   const [fallbackUrl, setFallbackUrl] = useState('');
@@ -62,9 +62,9 @@ export function ReaderTools({ id, title }: Props) {
           查看清单
         </a>
       </fieldset>
-      <p data-reader-message role="status" className="text-sm text-muted-foreground">
+      <output data-reader-message className="block text-sm text-muted-foreground">
         {message}
-      </p>
+      </output>
       <input
         data-share-url
         hidden={!showFallback}

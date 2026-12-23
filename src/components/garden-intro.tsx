@@ -8,7 +8,7 @@ import { withBase } from '@/lib/url';
 
 type Props = { notes: { id: string; title: string }[] };
 
-export function GardenIntro({ notes }: Props) {
+export function GardenIntro({ notes }: Readonly<Props>) {
   const shuffle = useRef<HTMLButtonElement>(null);
   const [ready, setReady] = useState(false);
   const [position, setPosition] = useState<ReturnType<typeof readingPosition>>(null);

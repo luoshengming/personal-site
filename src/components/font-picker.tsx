@@ -69,6 +69,31 @@ export function FontPicker() {
     applySize(document.querySelector<HTMLElement>('article'), size);
   }, [size]);
 
+  useEffect(() => {
+    if (!open) return;
+    const node = picker.current;
+    if (!node) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') {
+        requestAnimationFrame(() => {
+          if (!node.contains(document.activeElement)) {
+            setOpen(false);
+          }
+        });
+      }
+      if (
+        event.key === 'Escape' ||
+        (event.key === 'Enter' && event.target instanceof HTMLInputElement)
+      ) {
+        event.preventDefault();
+        setOpen(false);
+        trigger.current?.focus({ preventScroll: true });
+      }
+    };
+    node.addEventListener('keydown', onKeyDown);
+    return () => node.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
   const closePicker = () => {
     setOpen(false);
     trigger.current?.focus({ preventScroll: true });
@@ -91,23 +116,6 @@ export function FontPicker() {
         const { top, bottom } = element.getBoundingClientRect();
         const below = document.documentElement.clientHeight - bottom;
         setAbove(below < choices.offsetHeight + 4 && top > below);
-      }}
-      onKeyDown={(event) => {
-        if (!open) return;
-        if (event.key === 'Tab') {
-          requestAnimationFrame(() => {
-            if (!picker.current?.contains(document.activeElement)) {
-              setOpen(false);
-            }
-          });
-        }
-        if (
-          event.key === 'Escape' ||
-          (event.key === 'Enter' && event.target instanceof HTMLInputElement)
-        ) {
-          event.preventDefault();
-          closePicker();
-        }
       }}
     >
       <summary ref={trigger}>

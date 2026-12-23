@@ -86,12 +86,9 @@ export function SiteHeader() {
   };
   const links = site.nav.map((item) => {
     const url = withBase(item.href);
-    const current =
-      path === item.href
-        ? ('page' as const)
-        : path.startsWith(item.href)
-          ? ('location' as const)
-          : undefined;
+    let current: 'page' | 'location' | undefined;
+    if (path === item.href) current = 'page';
+    else if (path.startsWith(item.href)) current = 'location';
     return { ...item, icon: icons[item.href], url, current };
   });
 

@@ -18,10 +18,10 @@ test('keeps article attribution, metadata and the linked project available to re
   await expect(article.locator('[data-pagefind-meta="description"]')).toHaveText(
     (await page.locator('meta[name="description"]').getAttribute('content')) ?? '',
   );
-  const project = article.getByRole('link', { name: '数字花园', exact: true });
+  const project = article.getByRole('link', { name: '数字花园 .cn', exact: true });
   await project.click();
   await expect(page).toHaveURL(/\/projects\/astro-garden\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('数字花园');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('数字花园 .cn');
   await expect(page.getByRole('article')).toHaveAttribute('data-pagefind-filter', 'kind:project');
 });
 

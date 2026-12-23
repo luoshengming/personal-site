@@ -10,7 +10,7 @@ type Props = {
   headingLevel?: 'h3' | 'h4';
 };
 
-export function NoteCard({ note, headingLevel: Heading = 'h3' }: Props) {
+export function NoteCard({ note, headingLevel: Heading = 'h3' }: Readonly<Props>) {
   const readingTime = getReadingTime(note.body);
   return (
     <a href={withBase(`/notes/${note.id}/`)} className="note-card group">

@@ -4,11 +4,11 @@ import { injectManifest } from 'workbox-build';
 
 const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? '').trim().replace(/\/+$/, '');
 const prefix = basePath ? `${basePath}/` : '/';
-const bundle = 'scripts/.sw-bundle.js';
+const bundle = 'toolkit/.sw-bundle.js';
 
 try {
   await build({
-    entryPoints: ['scripts/sw-src.js'],
+    entryPoints: ['toolkit/sw-src.js'],
     bundle: true,
     format: 'iife',
     platform: 'browser',

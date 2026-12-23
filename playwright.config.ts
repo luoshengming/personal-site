@@ -22,7 +22,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm build && node scripts/serve-out.mjs --port ${port}`,
+    command: `pnpm build && node toolkit/serve-out.ts --port ${port}`,
     // The command builds first; reusing a leftover preview would test stale output.
     reuseExistingServer: false,
     timeout: 240_000,

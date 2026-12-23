@@ -4,7 +4,13 @@ import { NoteCoverImage } from '@/components/note-cover-image';
 import { ProjectCard } from '@/components/project-card';
 import { SectionHeading } from '@/components/section-heading';
 import { Tag } from '@/components/ui/tag';
-import { collectTags, getPublishedNotes, getPublishedProjects } from '@/lib/content';
+import {
+  collectTags,
+  getPublishedNotes,
+  getPublishedProjects,
+  type Note,
+  type Project,
+} from '@/lib/content';
 import { formatDate } from '@/lib/date';
 import { getNoteCover } from '@/lib/note-cover';
 import { JsonLd, jsonLd, pageMetadata } from '@/lib/seo';
@@ -18,6 +24,46 @@ function decodeTag(value: string): string {
   } catch {
     return value;
   }
+}
+
+type TopicLeadProps = {
+  leadNote: Note | undefined;
+  lead: Note | Project;
+  projects: Project[];
+};
+
+function TopicLead({ leadNote, lead, projects }: Readonly<TopicLeadProps>) {
+  return (
+    <article className={leadNote ? 'topic-lead with-cover' : 'topic-lead'}>
+      {leadNote ? (
+        <div className="lead-art">
+          <NoteCoverImage cover={getNoteCover(leadNote)} />
+        </div>
+      ) : null}
+      <div className="lead-copy">
+        <p className="lead-meta">
+          {leadNote ? '最新笔记' : '项目'} <span aria-hidden="true">·</span>{' '}
+          {leadNote ? (
+            <time dateTime={leadNote.data.date.toISOString()}>
+              {formatDate(leadNote.data.date)}
+            </time>
+          ) : (
+            projects[0].data.status
+          )}
+        </p>
+        <h2>{lead.data.title}</h2>
+        <p className="lead-desc">{lead.data.description}</p>
+        <a
+          className="lead-open"
+          href={withBase(`/${leadNote ? 'notes' : 'projects'}/${lead.id}/`)}
+          aria-label={`${leadNote ? '阅读笔记' : '查看项目'}：${lead.data.title}`}
+        >
+          {leadNote ? '阅读笔记' : '查看项目'}
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </a>
+      </div>
+    </article>
+  );
 }
 
 export function generateStaticParams() {
@@ -43,7 +89,9 @@ export async function generateMetadata({ params }: { params: Promise<{ tag: stri
   });
 }
 
-export default async function TopicPage({ params }: { params: Promise<{ tag: string }> }) {
+export default async function TopicPage({
+  params,
+}: Readonly<{ params: Promise<{ tag: string }> }>) {
   const tag = decodeTag((await params).tag);
   const allNotes = getPublishedNotes();
   const allProjects = getPublishedProjects();
@@ -74,35 +122,7 @@ export default async function TopicPage({ params }: { params: Promise<{ tag: str
         <SectionHeading as="h1" title={tag} />
         <p>{count}</p>
       </header>
-      <article className={leadNote ? 'topic-lead with-cover' : 'topic-lead'}>
-        {leadNote ? (
-          <div className="lead-art">
-            <NoteCoverImage cover={getNoteCover(leadNote)} />
-          </div>
-        ) : null}
-        <div className="lead-copy">
-          <p className="lead-meta">
-            {leadNote ? '最新笔记' : '项目'} <span aria-hidden="true">·</span>{' '}
-            {leadNote ? (
-              <time dateTime={leadNote.data.date.toISOString()}>
-                {formatDate(leadNote.data.date)}
-              </time>
-            ) : (
-              projects[0].data.status
-            )}
-          </p>
-          <h2>{lead.data.title}</h2>
-          <p className="lead-desc">{lead.data.description}</p>
-          <a
-            className="lead-open"
-            href={withBase(`/${leadNote ? 'notes' : 'projects'}/${lead.id}/`)}
-            aria-label={`${leadNote ? '阅读笔记' : '查看项目'}：${lead.data.title}`}
-          >
-            {leadNote ? '阅读笔记' : '查看项目'}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </a>
-        </div>
-      </article>
+      <TopicLead leadNote={leadNote} lead={lead} projects={projects} />
       <div className="max-w-4xl">
         {moreNotes.length > 0 ? (
           <section className="topic-section">

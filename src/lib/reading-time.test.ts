@@ -17,6 +17,11 @@ describe('getReadingTime', () => {
     expect(getReadingTime(Array.from({ length: 201 }, () => 'word').join(' '))).toBe(2);
   });
 
+  it('preserves incomplete markup while removing complete tags and links', () => {
+    expect(getReadingTime('<> [未完成 <标签 [链接](https://example.com)')).toBe(1);
+    expect(getReadingTime(`word ${'<'.repeat(12000)}`)).toBe(1);
+  });
+
   it('ignores code fences, links and markup', () => {
     const content = [
       '# 标题',

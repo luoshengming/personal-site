@@ -43,7 +43,7 @@ export function ReadingLayout({
   links,
   navigation,
   children,
-}: Props) {
+}: Readonly<Props>) {
   const isNote = section === 'notes';
   const kind = isNote ? 'note' : 'project';
   const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);

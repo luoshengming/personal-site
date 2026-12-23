@@ -2,18 +2,18 @@
 
 import { Bookmark } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { isSaved, observeReadingList, setSaved } from '@/lib/reading-list';
+import { isSaved, observeReadingList, setSaved as saveNote } from '@/lib/reading-list';
 
 type Props = { id: string; title: string; compact?: boolean };
 
-export function SaveNote({ id, title, compact = false }: Props) {
+export function SaveNote({ id, title, compact = false }: Readonly<Props>) {
   const [enhanced, setEnhanced] = useState(false);
-  const [saved, setSavedState] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
     setEnhanced(true);
-    const cleanup = observeReadingList(() => setSavedState(isSaved(id)));
+    const cleanup = observeReadingList(() => setSaved(isSaved(id)));
     return cleanup;
   }, [id]);
 
@@ -27,7 +27,7 @@ export function SaveNote({ id, title, compact = false }: Props) {
         className={compact ? 'save-note compact' : 'save-note'}
         onClick={() => {
           try {
-            setSaved(id, !isSaved(id));
+            saveNote(id, !isSaved(id));
             setMessage('');
           } catch {
             setMessage('当前浏览器无法保存阅读清单。');
@@ -37,9 +37,7 @@ export function SaveNote({ id, title, compact = false }: Props) {
         <Bookmark className="size-4" aria-hidden="true" />
         {compact ? null : <span>稍后读</span>}
       </button>
-      <span role="status" className="text-xs text-muted-foreground">
-        {message}
-      </span>
+      <output className="text-xs text-muted-foreground">{message}</output>
     </div>
   );
 }
